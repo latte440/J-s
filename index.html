@@ -3200,26 +3200,47 @@
 
 
     var lastScannedCodeCooldown = { val: '', ts: 0 };
-    function decodeFrameWithFallback(video, detector, canvas) {
-      if (video.readyState < 2) return Promise.resolve('');
-      var p = detector
+    var activeScanCanvas = null;
+
+    function getScanCanvas() {
+      if (!activeScanCanvas) activeScanCanvas = document.createElement('canvas');
+      return activeScanCanvas;
+    }
+
+    function shouldAcceptScanCode(val) {
+      var now = Date.now();
+      if (!val) return false;
+      if (lastScannedCodeCooldown.val === val && (now - lastScannedCodeCooldown.ts) < 1800) return false;
+      lastScannedCodeCooldown = { val: val, ts: now };
+      return true;
+    }
+
+    function decodeFrameWithFallback(video, detector) {
+      if (!video || video.readyState < 2) return Promise.resolve('');
+      var nativePromise = detector
         ? detector.detect(video).then(function(barcodes) {
-            if (barcodes && barcodes.length > 0) return (barcodes[0].rawValue || '').trim();
+            if (barcodes && barcodes.length > 0) {
+              return String(barcodes[0].rawValue || '').trim();
+            }
             return '';
           }).catch(function() { return ''; })
         : Promise.resolve('');
-      return p.then(function(val) {
+
+      return nativePromise.then(function(val) {
         if (val) return val;
         if (typeof window.jsQR === 'function') {
           try {
-            var w = video.videoWidth || 640;
-            var h = video.videoHeight || 480;
+            var w = video.videoWidth || 0;
+            var h = video.videoHeight || 0;
             if (!w || !h) return '';
-            canvas.width = Math.min(w, 640);
-            canvas.height = Math.round(canvas.width * (h / w));
+            var canvas = getScanCanvas();
+            var targetW = Math.min(w, 720);
+            var targetH = Math.max(1, Math.round(targetW * (h / w)));
+            canvas.width = targetW;
+            canvas.height = targetH;
             var ctx = canvas.getContext('2d', { willReadFrequently: true });
-            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-            var img = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(video, 0, 0, targetW, targetH);
+            var img = ctx.getImageData(0, 0, targetW, targetH);
             var qr = window.jsQR(img.data, img.width, img.height, { inversionAttempts: 'attemptBoth' });
             if (qr && qr.data) return String(qr.data).trim();
           } catch (e) {}
@@ -3227,11 +3248,38 @@
         return '';
       });
     }
-    function shouldAcceptScanCode(val) {
-      var now = Date.now();
-      if (lastScannedCodeCooldown.val === val && (now - lastScannedCodeCooldown.ts) < 1800) return false;
-      lastScannedCodeCooldown = { val: val, ts: now };
-      return true;
+
+    function createBarcodeDetectorSafe() {
+      if (!('BarcodeDetector' in window)) return Promise.resolve(null);
+      if (typeof BarcodeDetector.getSupportedFormats === 'function') {
+        return BarcodeDetector.getSupportedFormats().then(function(fmts) {
+          var want = ['qr_code', 'code_128', 'code_39'];
+          var usable = want.filter(function(f) { return fmts.indexOf(f) !== -1; });
+          return new BarcodeDetector(usable.length ? { formats: usable } : undefined);
+        }).catch(function() {
+          try { return new BarcodeDetector(); } catch (e) { return null; }
+        });
+      }
+      try { return Promise.resolve(new BarcodeDetector()); } catch (e) { return Promise.resolve(null); }
+    }
+
+    function startCameraDecodeLoop(video, onDetected, onTimerRef) {
+      var busy = false;
+      return createBarcodeDetectorSafe().then(function(detector) {
+        var timer = setInterval(function() {
+          if (busy || !video || video.readyState < 2) return;
+          busy = true;
+          decodeFrameWithFallback(video, detector).then(function(val) {
+            if (val && shouldAcceptScanCode(val)) {
+              onDetected(val);
+            }
+          }).finally(function() {
+            busy = false;
+          });
+        }, 260);
+        if (typeof onTimerRef === 'function') onTimerRef(timer);
+        return timer;
+      });
     }
 
     function stopCameraScanner() {
@@ -3262,7 +3310,7 @@
       cameraBox.classList.add('show');
       hint.textContent = '正在開啟相機…';
 
-      navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } })
+      navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } } })
         .then(function(stream) {
           cameraStream = stream;
           var video = document.getElementById('cameraVideo');
@@ -3270,29 +3318,19 @@
           video.play();
 
           var hasNativeDetector = ('BarcodeDetector' in window);
-          hint.textContent = hasNativeDetector ? '請將 QR Code 對準鏡頭…' : '使用 jsQR 備援辨識中，請對準 QR Code…';
+          hint.textContent = hasNativeDetector
+            ? '請將預約單 QR Code 對準鏡頭（已啟用原生＋jsQR 雙引擎）…'
+            : '使用 jsQR 備援辨識中，請將 QR Code 對準鏡頭…';
 
-          hint.textContent = '請將預約單 QR Code 對準鏡頭…';
-          var getDet = !hasNativeDetector ? Promise.resolve(null) : (typeof BarcodeDetector.getSupportedFormats === 'function')
-            ? BarcodeDetector.getSupportedFormats().then(function(fmts) {
-                var want = ['qr_code', 'code_128', 'code_39'];
-                var usable = want.filter(function(f) { return fmts.indexOf(f) !== -1; });
-                return new BarcodeDetector(usable.length ? { formats: usable } : undefined);
-              }).catch(function() { return new BarcodeDetector(); })
-            : Promise.resolve(new BarcodeDetector());
-
-          getDet.then(function(detector) {
-          cameraTimer = setInterval(function() {
-            if (video.readyState < 2) return;
-            decodeFrameWithFallback(video, detector, scanCanvas).then(function(val) {
-              if (val && shouldAcceptScanCode(val)) {
-                scanInput.value = val;
-                stopCameraScanner();
-                handleScanLookup(val);
-              }
-            });
-          }, 350);
-          }).catch(function() { hint.textContent = '相機條碼辨識初始化失敗，請改用條碼槍。'; });
+          startCameraDecodeLoop(video, function(val) {
+            scanInput.value = val;
+            stopCameraScanner();
+            handleScanLookup(val);
+          }, function(t) {
+            cameraTimer = t;
+          }).catch(function() {
+            hint.textContent = '相機條碼辨識初始化失敗，請改用條碼槍或手動輸入。';
+          });
         })
         .catch(function() {
           hint.textContent = '無法存取相機，請確認權限或改用條碼槍。';
@@ -3551,7 +3589,7 @@
         return;
       }
       var btn = this;
-      navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } })
+      navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } } })
         .then(function(stream) {
           arriveCamStream = stream;
           video.srcObject = stream;
@@ -3559,34 +3597,16 @@
           video.classList.add('show');
           btn.textContent = '關閉相機';
 
-          if (!('BarcodeDetector' in window)) {
-            status.textContent = '瀏覽器不支援內建掃碼，請改用掃碼槍或手動輸入編號。';
-            status.className = 'arrive-modal-status error';
-            return;
-          }
-          status.textContent = '請將 QR Code 對準鏡頭…';
+          status.textContent = '請將 QR Code 對準鏡頭（已啟用原生＋jsQR 雙引擎）…';
           status.className = 'arrive-modal-status ok';
-          var getDet = !hasNativeDetector ? Promise.resolve(null) : (typeof BarcodeDetector.getSupportedFormats === 'function')
-            ? BarcodeDetector.getSupportedFormats().then(function(fmts) {
-                var want = ['qr_code', 'code_128', 'code_39'];
-                var usable = want.filter(function(f) { return fmts.indexOf(f) !== -1; });
-                return new BarcodeDetector(usable.length ? { formats: usable } : undefined);
-              }).catch(function() { return new BarcodeDetector(); })
-            : Promise.resolve(new BarcodeDetector());
-
-          getDet.then(function(detector) {
-            arriveCamTimer = setInterval(function() {
-              if (video.readyState < 2) return;
-              detector.detect(video).then(function(barcodes) {
-                if (barcodes && barcodes.length > 0) {
-                  var val = (barcodes[0].rawValue || '').trim();
-                  if (val) {
-                    document.getElementById('arriveScanInput').value = val;
-                    verifyAndPrintArrived(val);
-                  }
-                }
-              }).catch(function() {});
-            }, 350);
+          startCameraDecodeLoop(video, function(val) {
+            document.getElementById('arriveScanInput').value = val;
+            verifyAndPrintArrived(val);
+          }, function(t) {
+            arriveCamTimer = t;
+          }).catch(function() {
+            status.textContent = '相機條碼辨識初始化失敗，請改用掃碼槍或手動輸入編號。';
+            status.className = 'arrive-modal-status error';
           });
         })
         .catch(function() {

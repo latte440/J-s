@@ -1,0 +1,5008 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>J's Shop 美甲預約系統 v27.11（58mm / 80mm 雙規格列印 v13）</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;500;600;700&family=Cormorant+Garamond:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f7f4ef;
+      --card: #ffffff;
+      --ink: #1a1a1a;
+      --muted: #6b6560;
+      --gold: #b8956c;
+      --gold-light: #d4b896;
+      --gold-dark: #8a6f4e;
+      --border: #e8e2d9;
+      --shadow: 0 12px 40px rgba(26, 26, 26, 0.08);
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Noto Serif TC', serif;
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse at 10% 20%, rgba(184, 149, 108, 0.06) 0%, transparent 50%),
+        radial-gradient(ellipse at 90% 80%, rgba(184, 149, 108, 0.05) 0%, transparent 50%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 40px 20px 80px;
+    }
+
+    header { text-align: center; margin-bottom: 40px; }
+
+    .logo {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2.8rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+    .logo span { color: var(--gold); }
+
+    .subtitle {
+      font-size: 0.95rem;
+      color: var(--muted);
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+    }
+
+    .divider {
+      width: 60px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      margin: 18px auto 0;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      padding: 36px 32px;
+      margin-bottom: 32px;
+    }
+
+    .card-title {
+      font-size: 1.25rem;
+      font-weight: 600;
+      margin-bottom: 28px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .card-title::before {
+      content: '';
+      width: 4px;
+      height: 20px;
+      background: var(--gold);
+      border-radius: 2px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .form-group.full { grid-column: 1 / -1; }
+
+    label {
+      font-size: 0.88rem;
+      color: var(--muted);
+      font-weight: 500;
+      letter-spacing: 0.03em;
+    }
+
+    input, select, textarea {
+      font-family: inherit;
+      font-size: 1rem;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fafaf8;
+      color: var(--ink);
+      transition: border-color 0.2s, box-shadow 0.2s;
+      outline: none;
+      width: 100%;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(184, 149, 108, 0.15);
+      background: #fff;
+    }
+    textarea { resize: vertical; min-height: 80px; }
+
+    .service-hint {
+      font-size: 0.8rem;
+      color: var(--gold-dark);
+      margin-top: 4px;
+    }
+
+    .radio-group {
+      display: flex;
+      gap: 20px;
+      padding: 8px 0;
+    }
+    .radio-group label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      color: var(--ink);
+      font-size: 0.95rem;
+    }
+    .radio-group input[type="radio"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--gold);
+    }
+
+    .add-service-box {
+      background: #faf8f4;
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      margin-top: 8px;
+    }
+    .add-service-row {
+      display: grid;
+      grid-template-columns: 100px 1fr auto;
+      gap: 10px;
+      align-items: end;
+    }
+    .add-service-row input {
+      padding: 10px 12px;
+      font-size: 0.9rem;
+    }
+    .btn-sm {
+      padding: 10px 16px;
+      font-size: 0.85rem;
+      white-space: nowrap;
+    }
+
+    .service-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .service-tag {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 4px 12px;
+      font-size: 0.82rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+    .service-tag:hover { border-color: var(--gold); }
+    .service-tag .code {
+      color: var(--gold-dark);
+      font-weight: 600;
+    }
+    .service-tag .del {
+      cursor: pointer;
+      color: #999;
+      font-size: 0.9rem;
+      line-height: 1;
+    }
+    .service-tag .del:hover { color: #c33; }
+
+    .btn-row {
+      display: flex;
+      gap: 12px;
+      margin-top: 28px;
+      flex-wrap: wrap;
+    }
+    button {
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 500;
+      padding: 13px 28px;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s;
+      letter-spacing: 0.04em;
+    }
+    .btn-primary {
+      background: var(--ink);
+      color: #fff;
+      flex: 1;
+      min-width: 140px;
+    }
+    .btn-primary:hover { background: #333; transform: translateY(-1px); }
+    .btn-secondary {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+    .btn-secondary:hover { border-color: var(--gold); color: var(--gold-dark); }
+    .btn-print {
+      background: var(--gold);
+      color: #fff;
+      padding: 6px 14px;
+      font-size: 0.82rem;
+    }
+    .btn-print:hover { background: var(--gold-dark); }
+    .btn-print:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .btn-danger {
+      background: transparent;
+      color: #a33;
+      border: 1px solid #e8c8c8;
+      padding: 6px 12px;
+      font-size: 0.82rem;
+    }
+    .btn-danger:hover { background: #fdf2f2; }
+    .btn-arrive {
+      background: #2e7d32;
+      color: #fff;
+      padding: 6px 14px;
+      font-size: 0.82rem;
+    }
+    .btn-arrive:hover { background: #1b5e20; }
+    .btn-arrive.is-arrived {
+      background: #43a047;
+      opacity: 0.92;
+    }
+    .btn-edit {
+      background: transparent;
+      color: #4a607a;
+      border: 1px solid #c5d1df;
+      padding: 6px 12px;
+      font-size: 0.82rem;
+    }
+    .btn-edit:hover { background: #f2f6fa; border-color: #4a607a; }
+    .btn-email {
+      background: #4a607a;
+      color: #fff;
+      padding: 6px 12px;
+      font-size: 0.82rem;
+    }
+    .btn-email:hover { background: #384a5f; }
+    .btn-cancel-appt {
+      background: #8e2424;
+      color: #fff;
+      padding: 6px 12px;
+      font-size: 0.82rem;
+    }
+    .btn-cancel-appt:hover { background: #6b1a1a; }
+    .btn-cancel-appt.is-cancelled {
+      background: #555;
+    }
+    .cancelled-badge {
+      display: inline-block;
+      font-size: 0.74rem;
+      padding: 2px 8px;
+      border-radius: 10px;
+      margin-left: 8px;
+      background: #000;
+      color: #fff;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+    }
+    .appointment-item.is-cancelled {
+      opacity: 0.72;
+      background: #f5f5f5;
+      border-color: #d6d6d6;
+    }
+    .appointment-item.is-cancelled .appt-name,
+    .appointment-item.is-cancelled .appt-service,
+    .appointment-item.is-cancelled .appt-meta,
+    .appointment-item.is-cancelled .appt-note {
+      text-decoration: line-through;
+      text-decoration-thickness: 2px;
+      text-decoration-color: #222;
+      color: #777;
+    }
+    .appointment-item.is-cancelled .appt-service {
+      background: #9e9e9e;
+    }
+    /* 取消單：上方黑底白字粗條「取消」 */
+    .receipt-cancelled {
+      border: 2px solid #000;
+      padding: 6px 5px;
+      border-radius: 3px;
+    }
+    .receipt-cancelled-banner {
+      background: #000;
+      color: #fff;
+      text-align: center;
+      padding: 10px 4px;
+      margin: -6px -5px 8px -5px;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .receipt-cancelled-banner .cancel-big-title {
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: 10px;
+      padding-left: 10px;
+      line-height: 1.2;
+    }
+    .receipt-cancelled-banner .receipt-shop-sub {
+      font-size: 11px;
+      letter-spacing: 2px;
+      margin-top: 4px;
+      opacity: 0.92;
+    }
+    .receipt-cancelled-timebox {
+      border: 1px dashed #000;
+      text-align: center;
+      padding: 4px;
+      margin: 6px 0;
+      font-size: 10.5px;
+      font-weight: 700;
+    }
+    .receipt-strike {
+      text-decoration: line-through;
+      color: #555;
+    }
+    .email-status-badge {
+      display: inline-block;
+      font-size: 0.74rem;
+      padding: 2px 8px;
+      border-radius: 10px;
+      margin-left: 8px;
+      background: #e8eef5;
+      color: #384a5f;
+      font-weight: 600;
+    }
+    .line-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .line-grid .full { grid-column: 1 / -1; }
+
+    /* 預約已到確認單：與一般預約單明顯區隔的版型 */
+    .receipt-arrived {
+      border: 2px solid #000;
+      padding: 6px 5px;
+      border-radius: 3px;
+    }
+    .receipt-arrived-banner {
+      background: #000;
+      color: #fff;
+      text-align: center;
+      padding: 6px 4px;
+      margin: -6px -5px 6px -5px;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .receipt-arrived-banner .receipt-shop {
+      font-size: 13px;
+      letter-spacing: 2px;
+      font-weight: 700;
+    }
+    .receipt-arrived-banner .arrived-title {
+      font-size: 15px;
+      font-weight: 900;
+      letter-spacing: 2px;
+      margin-top: 2px;
+    }
+    .receipt-arrived-timebox {
+      border: 1px solid #000;
+      text-align: center;
+      padding: 4px;
+      margin: 6px 0;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .receipt-arrived-badge {
+      display: inline-block;
+      border: 1px solid #000;
+      padding: 1px 6px;
+      font-size: 10px;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    /* 編輯預約視窗 */
+    .edit-modal-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .edit-modal-grid .full { grid-column: 1 / -1; }
+    .edit-modal-grid label {
+      font-size: 0.82rem;
+      color: var(--muted);
+      display: block;
+      margin-bottom: 4px;
+    }
+    .edit-modal-grid input,
+    .edit-modal-grid select,
+    .edit-modal-grid textarea {
+      padding: 9px 11px;
+      font-size: 0.92rem;
+    }
+    .arrived-badge {
+      display: inline-block;
+      font-size: 0.74rem;
+      padding: 2px 8px;
+      border-radius: 10px;
+      margin-left: 8px;
+      background: #2e7d32;
+      color: #fff;
+      font-weight: 600;
+    }
+    /* QR 報到驗證視窗 */
+    .arrive-modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .arrive-modal-backdrop.show { display: flex; }
+    .arrive-modal {
+      background: #fff;
+      border-radius: 16px;
+      max-width: 440px;
+      width: 100%;
+      padding: 24px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+      border: 1px solid var(--border);
+    }
+    .arrive-modal-title {
+      font-size: 1.12rem;
+      font-weight: 600;
+      color: #2e7d32;
+      margin-bottom: 8px;
+    }
+    .arrive-modal-desc {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+    .arrive-modal-input-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .arrive-modal-status {
+      font-size: 0.84rem;
+      min-height: 20px;
+      margin-bottom: 10px;
+    }
+    .arrive-modal-status.error { color: #c33; font-weight: 600; }
+    .arrive-modal-status.ok { color: #2e7d32; font-weight: 600; }
+    .arrive-cam-video {
+      width: 100%;
+      max-height: 220px;
+      border-radius: 10px;
+      background: #000;
+      object-fit: cover;
+      margin-bottom: 10px;
+      display: none;
+    }
+    .arrive-cam-video.show { display: block; }
+    .arrive-modal-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+    }
+
+    /* 條碼掃描查詢區 */
+    .scan-row {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 10px;
+      align-items: center;
+    }
+    .scan-status {
+      margin-top: 10px;
+      font-size: 0.86rem;
+      color: var(--muted);
+      min-height: 20px;
+    }
+    .scan-status.found { color: #2e7d32; font-weight: 600; }
+    .scan-status.error { color: #c33; font-weight: 600; }
+
+    .camera-box {
+      display: none;
+      margin-top: 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      background: #faf8f4;
+    }
+    .camera-box.show { display: block; }
+    .camera-video {
+      width: 100%;
+      max-height: 260px;
+      border-radius: 8px;
+      background: #000;
+      object-fit: cover;
+    }
+    .camera-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 8px;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .list-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .list-header-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .backup-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--border);
+      align-items: center;
+      justify-content: space-between;
+    }
+    .backup-note {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .backup-btns {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .batch-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: #faf8f4;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      font-size: 0.9rem;
+    }
+    .batch-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .check-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      color: var(--ink);
+      font-size: 0.9rem;
+      user-select: none;
+    }
+    input[type="checkbox"].appt-checkbox,
+    input[type="checkbox"]#selectAllAppts {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--gold);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .batch-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .count {
+      font-size: 0.85rem;
+      color: var(--muted);
+      background: #f0ebe3;
+      padding: 4px 12px;
+      border-radius: 20px;
+    }
+    .appointment-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin-bottom: 12px;
+      background: #fafaf8;
+      transition: box-shadow 0.2s, border-color 0.2s;
+    }
+    .appointment-item.selected {
+      border-color: var(--gold);
+      background: #fffdf9;
+    }
+    .appointment-item.highlight {
+      border-color: #2e7d32;
+      box-shadow: 0 0 0 3px rgba(46, 125, 50, 0.16);
+      background: #f6fbf7;
+    }
+    .appointment-item:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.05); }
+    .appt-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+    .appt-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .appt-name { font-weight: 600; font-size: 1.05rem; }
+    .appt-code-tag {
+      font-size: 0.74rem;
+      color: var(--gold-dark);
+      background: #f4efe8;
+      padding: 2px 8px;
+      border-radius: 8px;
+      margin-left: 8px;
+      font-family: monospace;
+    }
+    .appt-service {
+      display: inline-block;
+      background: linear-gradient(135deg, var(--gold-light), var(--gold));
+      color: #fff;
+      font-size: 0.75rem;
+      padding: 3px 10px;
+      border-radius: 20px;
+      white-space: nowrap;
+    }
+    .appt-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 0.88rem;
+      color: var(--muted);
+      padding-left: 28px;
+    }
+    .appt-meta span { display: flex; align-items: center; gap: 5px; }
+    .appt-note {
+      margin-top: 10px;
+      margin-left: 28px;
+      font-size: 0.88rem;
+      color: var(--ink);
+      background: #fff;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border-left: 3px solid var(--gold);
+    }
+    .appt-barcode-preview {
+      margin-top: 12px;
+      margin-left: 28px;
+      padding: 8px 10px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .appt-barcode-preview svg {
+      width: 68px;
+      height: 68px;
+      display: block;
+      flex-shrink: 0;
+    }
+    .appt-barcode-label {
+      font-family: monospace;
+      font-size: 0.78rem;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .appt-actions {
+      margin-top: 12px;
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+    }
+    .member-badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      padding: 2px 8px;
+      border-radius: 10px;
+      margin-left: 8px;
+    }
+    .member-yes { background: #e8f5e9; color: #2e7d32; }
+    .member-no { background: #f5f5f5; color: #757575; }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--muted);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: var(--ink);
+      color: #fff;
+      padding: 14px 28px;
+      border-radius: 12px;
+      font-size: 0.92rem;
+      opacity: 0;
+      transition: all 0.3s ease;
+      z-index: 100;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.2);
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ===== 自訂日期 / 時間選擇器 ===== */
+    .picker-wrap { position: relative; }
+    .picker-input {
+      cursor: pointer;
+      background: #fafaf8 !important;
+    }
+    .picker-popup {
+      display: none;
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 0;
+      z-index: 50;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: 0 16px 48px rgba(0,0,0,0.12);
+      padding: 16px;
+      min-width: 280px;
+      animation: pickerIn 0.18s ease;
+    }
+    .picker-popup.show { display: block; }
+
+    @keyframes pickerIn {
+      from { opacity: 0; transform: translateY(-6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .cal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .cal-title {
+      font-weight: 600;
+      font-size: 1rem;
+      letter-spacing: 0.04em;
+    }
+    .cal-nav {
+      width: 32px;
+      height: 32px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fafaf8;
+      cursor: pointer;
+      font-size: 1.1rem;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s;
+      padding: 0;
+    }
+    .cal-nav:hover {
+      border-color: var(--gold);
+      color: var(--gold-dark);
+      background: #fff;
+    }
+    .cal-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 2px;
+      margin-bottom: 6px;
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+    .cal-days {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 2px;
+    }
+    .cal-day {
+      aspect-ratio: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: all 0.15s;
+      border: none;
+      background: transparent;
+      color: var(--ink);
+      font-family: inherit;
+    }
+    .cal-day:hover:not(.disabled):not(.selected) { background: #f0ebe3; }
+    .cal-day.other-month { color: #ccc; }
+    .cal-day.disabled { color: #ddd; cursor: not-allowed; }
+    .cal-day.today { font-weight: 700; color: var(--gold-dark); }
+    .cal-day.selected { background: var(--ink); color: #fff; font-weight: 600; }
+    .cal-day.selected.today { background: var(--gold); }
+
+    /* 時鐘式時間選擇器 */
+    .clock-picker {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 8px 0 4px;
+    }
+    .clock-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .clock-value {
+      font-size: 2.4rem;
+      font-weight: 600;
+      font-family: 'Cormorant Garamond', serif;
+      letter-spacing: 0.05em;
+      min-width: 64px;
+      text-align: center;
+      color: var(--ink);
+      line-height: 1.2;
+      user-select: none;
+    }
+    .clock-colon {
+      font-size: 2rem;
+      font-weight: 600;
+      color: var(--gold);
+      padding-bottom: 18px;
+      user-select: none;
+    }
+    .clock-btn {
+      width: 40px;
+      height: 28px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fafaf8;
+      cursor: pointer;
+      font-size: 0.75rem;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s;
+      padding: 0;
+    }
+    .clock-btn:hover {
+      border-color: var(--gold);
+      color: var(--gold-dark);
+      background: #fff;
+    }
+    .clock-btn:active {
+      background: var(--ink);
+      color: #fff;
+      border-color: var(--ink);
+    }
+    .clock-label {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 2px;
+      letter-spacing: 0.1em;
+    }
+    .clock-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+    .clock-actions .btn-sm {
+      padding: 8px 18px;
+      font-size: 0.85rem;
+      min-width: auto;
+      flex: none;
+    }
+
+    /* 58mm 列印 */
+    #printArea { display: none; }
+
+    @media print {
+      html, body {
+        width: var(--print-page-w, 58mm) !important;
+        height: auto !important;
+        min-height: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #fff !important;
+        overflow: visible !important;
+      }
+      body::before,
+      .container,
+      .toast {
+        display: none !important;
+      }
+      #printArea {
+        display: block !important;
+        position: static !important;
+        width: var(--print-area-w, 54mm) !important;
+        max-width: var(--print-area-w, 54mm) !important;
+        margin: 0 auto !important;
+        padding: 1.5mm 1mm 2mm 1mm !important;
+        font-family: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", sans-serif;
+        font-size: var(--print-font-size, 10.5px);
+        line-height: 1.42;
+        color: #000;
+        background: #fff;
+      }
+      .receipt-inner {
+        padding: 6px 6px 6px !important;
+      }
+      .receipt-qr-box svg {
+        width: var(--print-qr-size, 31mm) !important;
+        height: var(--print-qr-size, 31mm) !important;
+      }
+      body.print-paper-80mm {
+        --print-page-w: 80mm;
+        --print-area-w: 76mm;
+        --print-font-size: 14.5px;
+        --print-qr-size: 46mm;
+      }
+      body.print-paper-80mm .receipt {
+        border-width: 3px;
+        padding: 8px 7px 7px;
+      }
+      body.print-paper-80mm .receipt-inner {
+        border-width: 1.5px;
+        padding: 8px 7px 7px;
+      }
+      body.print-paper-80mm .receipt-kicker {
+        font-size: 10px;
+        letter-spacing: 2.5px;
+      }
+      body.print-paper-80mm .receipt-shop {
+        font-size: 24px;
+        letter-spacing: 3px;
+      }
+      body.print-paper-80mm .receipt-title {
+        font-size: 13.5px;
+        padding: 3px 14px;
+      }
+      body.print-paper-80mm .receipt-copy-tag {
+        font-size: 11.5px;
+        padding: 2px 10px;
+        border-width: 1.5px;
+      }
+      body.print-paper-80mm .receipt-time-highlight {
+        font-size: 15px;
+        padding: 7px 9px;
+        border-width: 2px;
+      }
+      body.print-paper-80mm .receipt-time-highlight .r-time-pill {
+        font-size: 15px;
+        padding: 2px 9px;
+      }
+      body.print-paper-80mm .receipt-table td {
+        font-size: 14.5px;
+        padding: 6px 0;
+        line-height: 1.4;
+      }
+      body.print-paper-80mm .receipt-table td.r-lbl {
+        width: 66px;
+      }
+      body.print-paper-80mm .receipt-pay-pill,
+      body.print-paper-80mm .receipt-seat-pill {
+        font-size: 12.5px;
+        padding: 2px 8px;
+      }
+      body.print-paper-80mm .receipt-check-block {
+        font-size: 13px;
+        padding: 6px 8px;
+        border-width: 1.5px;
+      }
+      body.print-paper-80mm .receipt-check-title {
+        font-size: 12px;
+      }
+      body.print-paper-80mm .receipt-note-box,
+      body.print-paper-80mm .receipt-artist-memo {
+        font-size: 13px;
+        padding: 6px 8px;
+        border-width: 2px;
+      }
+      body.print-paper-80mm .receipt-qr-code {
+        font-size: 13.5px;
+        padding: 2px 10px;
+        border-width: 1.5px;
+      }
+      body.print-paper-80mm .receipt-footer-clean {
+        font-size: 12px;
+        line-height: 1.5;
+      }
+      body.print-paper-80mm .receipt-arrived-banner .receipt-shop {
+        font-size: 20px;
+      }
+      body.print-paper-80mm .receipt-arrived-banner .arrived-title {
+        font-size: 21px;
+      }
+      body.print-paper-80mm .receipt-arrived-timebox,
+      body.print-paper-80mm .receipt-cancelled-timebox {
+        font-size: 14px;
+        padding: 6px;
+      }
+      body.print-paper-80mm .receipt-cancelled-banner .cancel-big-title {
+        font-size: 30px;
+        letter-spacing: 14px;
+      }
+      body.print-paper-80mm .seat-sign-receipt {
+        border-width: 4px;
+        padding: 14px 10px;
+      }
+      body.print-paper-80mm .seat-sign-kicker {
+        font-size: 13px;
+      }
+      body.print-paper-80mm .seat-sign-label {
+        font-size: 20px;
+        padding: 4px 16px;
+      }
+      body.print-paper-80mm .seat-sign-code {
+        font-size: 76px;
+        letter-spacing: 6px;
+      }
+      body.print-paper-80mm .seat-sign-note {
+        font-size: 20px;
+        padding: 10px;
+        border-width: 2px;
+      }
+      body.print-paper-80mm .seat-sign-footer {
+        font-size: 12.5px;
+      }
+      @page {
+        size: auto;
+        margin: 0;
+      }
+      .receipt {
+        width: 100%;
+        text-align: left;
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+      .receipt-page-break {
+        break-after: page;
+        page-break-after: always;
+        height: 0;
+        margin: 0;
+        padding: 0;
+        border: 0;
+      }
+      .receipt-page-break:last-child {
+        break-after: auto;
+        page-break-after: auto;
+      }
+    }
+
+    .receipt { width: 100%; text-align: left; }
+    .receipt-header {
+      text-align: center;
+      margin-bottom: 6px;
+      border-bottom: 1px dashed #000;
+      padding-bottom: 6px;
+    }
+    .receipt-shop { font-size: 15px; font-weight: bold; letter-spacing: 2px; }
+    .receipt-title { font-size: 11.5px; margin-top: 2px; }
+    .receipt-row { display: flex; margin: 2.5px 0; font-size: 10.5px; }
+    .receipt-label { min-width: 50px; flex-shrink: 0; color: #333; }
+    .receipt-value { flex: 1; word-break: break-all; font-weight: 500; }
+    .receipt-divider { border-top: 1px dashed #000; margin: 6px 0; }
+    .receipt-barcode {
+      text-align: center;
+      margin: 6px 0 4px;
+      padding: 4px 0;
+    }
+    .receipt-barcode {
+      text-align: center;
+      margin: 6px 0 4px;
+      padding: 4px 2px;
+      background: #fff;
+    }
+    .receipt-barcode svg {
+      width: 30mm;
+      height: 30mm;
+      display: block;
+      margin: 0 auto;
+    }
+    .receipt-barcode-text {
+      font-family: monospace;
+      font-size: 10px;
+      letter-spacing: 1.5px;
+      margin-top: 2px;
+    }
+    .receipt-footer {
+      text-align: center;
+      font-size: 9.5px;
+      margin-top: 6px;
+      border-top: 1px dashed #000;
+      padding-top: 6px;
+    }
+    .receipt-note {
+      margin-top: 3px;
+      font-size: 10.5px;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+
+    @media (max-width: 560px) {
+      .form-grid { grid-template-columns: 1fr; }
+      .logo { font-size: 2.2rem; }
+      .card { padding: 28px 20px; }
+      .btn-row { flex-direction: column; }
+      .btn-primary, .btn-secondary { width: 100%; }
+      .add-service-row { grid-template-columns: 1fr; }
+      .scan-row { grid-template-columns: 1fr; }
+      .appt-meta, .appt-note { margin-left: 0; padding-left: 0; }
+    }
+  
+    /* 分頁導覽列與 Google Sheet 捷徑 */
+    .top-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow);
+    }
+    .tab-nav {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      padding: 9px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #faf8f4;
+      color: var(--muted);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+    .tab-btn:hover {
+      border-color: var(--gold);
+      color: var(--ink);
+    }
+    .tab-btn.active {
+      background: var(--ink);
+      color: #fff;
+      border-color: var(--ink);
+    }
+    .sheet-link-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 16px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #2e7d32, #1b5e20);
+      color: #fff;
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      transition: transform 0.15s, box-shadow 0.15s;
+      white-space: nowrap;
+    }
+    .sheet-link-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 18px rgba(27, 94, 32, 0.25);
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; animation: pickerIn 0.2s ease; }
+
+    .status-filter-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .filter-chip {
+      padding: 6px 12px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      background: #faf8f4;
+      color: var(--muted);
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    .filter-chip.active {
+      background: var(--gold);
+      color: #fff;
+      border-color: var(--gold);
+      font-weight: 600;
+    }
+
+    /* 改善 58mm 單據排版（精品雙線框、俐落層次、高對比 QR） */
+    .receipt {
+      width: 100%;
+      text-align: left;
+      font-family: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", sans-serif;
+      border: 2px solid #000;
+      border-radius: 6px;
+      padding: 6px 5px 5px;
+      box-sizing: border-box;
+      background: #fff;
+    }
+    .receipt-inner {
+      border: 0.75px solid #000;
+      border-radius: 3px;
+      padding: 6px 5px 5px;
+    }
+    .receipt-header {
+      text-align: center;
+      padding-bottom: 6px;
+      margin-bottom: 6px;
+      border-bottom: 1.5px solid #000;
+    }
+    .receipt-kicker {
+      font-size: 8px;
+      letter-spacing: 2.2px;
+      color: #333;
+      text-transform: uppercase;
+      margin-bottom: 1px;
+    }
+    .receipt-shop {
+      font-size: 16.5px;
+      font-weight: 900;
+      letter-spacing: 2.5px;
+      line-height: 1.15;
+    }
+    .receipt-title {
+      display: inline-block;
+      margin-top: 4px;
+      padding: 2px 10px;
+      background: #000;
+      color: #fff;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .receipt-time-highlight {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border: 1.5px solid #000;
+      border-radius: 4px;
+      padding: 5px 7px;
+      margin: 6px 0 7px;
+      font-size: 11px;
+      font-weight: 800;
+      background: #f3f1ed;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .receipt-time-highlight .r-time-pill {
+      background: #000;
+      color: #fff;
+      padding: 1px 6px;
+      border-radius: 3px;
+      font-family: monospace;
+      font-size: 11px;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .receipt-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 3px 0 5px;
+    }
+    .receipt-table tr {
+      border-bottom: 0.5px dashed #bbb;
+    }
+    .receipt-table tr:last-child {
+      border-bottom: none;
+    }
+    .receipt-table td {
+      padding: 3.2px 0;
+      vertical-align: top;
+      font-size: 10.5px;
+      line-height: 1.35;
+    }
+    .receipt-table td.r-lbl {
+      width: 48px;
+      color: #444;
+      font-weight: 700;
+      white-space: nowrap;
+      letter-spacing: 1px;
+    }
+    .receipt-table td.r-val {
+      font-weight: 700;
+      word-break: break-all;
+      text-align: right;
+    }
+    .receipt-note-box {
+      margin: 5px 0 6px;
+      padding: 4px 6px;
+      border-left: 2.5px solid #000;
+      background: #faf9f6;
+      font-size: 10px;
+      line-height: 1.4;
+      white-space: pre-wrap;
+      word-break: break-all;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .receipt-qr-box {
+      text-align: center;
+      border-top: 1px dashed #000;
+      border-bottom: 1px dashed #000;
+      padding: 6px 0 5px;
+      margin: 5px 0;
+    }
+    .receipt-qr-box svg {
+      width: 29mm;
+      height: 29mm;
+      display: block;
+      margin: 0 auto;
+    }
+    .receipt-qr-code {
+      display: inline-block;
+      margin-top: 3px;
+      padding: 1px 7px;
+      border: 1px solid #000;
+      border-radius: 3px;
+      font-family: monospace;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+    }
+    .receipt-footer-clean {
+      text-align: center;
+      font-size: 9px;
+      line-height: 1.45;
+      color: #222;
+      padding-top: 2px;
+    }
+
+    .quick-stats-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .stat-tile {
+      background: #faf8f4;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 10px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.16s;
+    }
+    .stat-tile:hover {
+      border-color: var(--gold);
+      transform: translateY(-1px);
+    }
+    .stat-tile.active-tile {
+      border-color: var(--ink);
+      background: #fff;
+      box-shadow: 0 4px 14px rgba(26,26,26,0.06);
+    }
+    .stat-num {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.2;
+    }
+    .stat-lbl {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .search-row {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 8px;
+      margin-bottom: 12px;
+      align-items: center;
+    }
+    .scan-result-card {
+      margin-top: 16px;
+      border: 2px solid #2e7d32;
+      background: #f6fbf7;
+      border-radius: 14px;
+      padding: 18px;
+      display: none;
+    }
+    .scan-result-card.show { display: block; animation: pickerIn 0.2s ease; }
+    .scan-result-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .scan-result-name {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: #1b5e20;
+    }
+    .scan-result-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px 14px;
+      font-size: 0.92rem;
+      margin-bottom: 14px;
+    }
+    .scan-result-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .recent-codes-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+      align-items: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .recent-code-chip {
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--ink);
+      font-family: monospace;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+    .recent-code-chip:hover {
+      border-color: var(--gold);
+      background: #faf8f4;
+    }
+    @media (max-width: 560px) {
+      .quick-stats-bar { grid-template-columns: repeat(2, 1fr); }
+      .search-row { grid-template-columns: 1fr; }
+      .scan-result-grid { grid-template-columns: 1fr; }
+    }
+
+
+    .receipt-copy-tag {
+      display: inline-block;
+      margin-top: 3px;
+      padding: 1px 8px;
+      border: 1px solid #000;
+      border-radius: 3px;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      background: #fff;
+    }
+    .receipt-check-block {
+      margin: 5px 0 6px;
+      padding: 4px 6px;
+      border: 1px dashed #000;
+      border-radius: 3px;
+      font-size: 9.8px;
+      line-height: 1.5;
+    }
+    .receipt-check-title {
+      font-weight: 800;
+      margin-bottom: 2px;
+      font-size: 9.5px;
+    }
+    .receipt-check-line {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+    .receipt-check-other {
+      display: inline-block;
+      min-width: 58px;
+      border-bottom: 1px solid #000;
+      padding: 0 2px;
+      font-weight: 700;
+    }
+    .receipt-pay-pill {
+      display: inline-block;
+      padding: 1px 6px;
+      border: 1px solid #000;
+      border-radius: 3px;
+      font-size: 9.5px;
+      font-weight: 800;
+      background: #000;
+      color: #fff;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .print-opt-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+      background: #faf8f4;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+    .print-opt-row label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      display: block;
+      margin-bottom: 4px;
+    }
+    .print-opt-row select,
+    .print-opt-row input {
+      padding: 7px 9px;
+      font-size: 0.88rem;
+    }
+    .nail-check-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 6px 0;
+    }
+    .nail-check-group label {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: var(--ink);
+      font-size: 0.92rem;
+      cursor: pointer;
+    }
+    .nail-check-group input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--gold);
+    }
+    @media (max-width: 560px) {
+      .print-opt-row { grid-template-columns: 1fr !important; }
+    }
+
+
+    .receipt-artist {
+      border: 2px dashed #000;
+      background: #fff;
+    }
+    .receipt-artist-banner {
+      background: #000;
+      color: #fff;
+      text-align: center;
+      padding: 6px 5px;
+      border-radius: 3px;
+      margin-bottom: 6px;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .receipt-artist-banner .r-art-tag {
+      font-size: 9px;
+      letter-spacing: 2px;
+      opacity: 0.9;
+    }
+    .receipt-artist-banner .r-art-title {
+      font-size: 13.5px;
+      font-weight: 900;
+      letter-spacing: 2px;
+      margin-top: 1px;
+    }
+    .receipt-artist-memo {
+      margin: 5px 0 6px;
+      padding: 5px 6px;
+      border: 1.5px solid #000;
+      border-radius: 3px;
+      font-size: 9.8px;
+      line-height: 1.5;
+      background: #f5f3ef;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .receipt-artist-memo strong {
+      display: block;
+      margin-bottom: 2px;
+      font-size: 10px;
+    }
+
+
+    .seat-pill {
+      display: inline-block;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: #1a1a1a;
+      color: #fff;
+      font-family: monospace;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      margin-left: 6px;
+    }
+    .receipt-seat-pill {
+      display: inline-block;
+      padding: 1px 6px;
+      border: 1.5px solid #000;
+      border-radius: 3px;
+      font-family: monospace;
+      font-size: 9.8px;
+      font-weight: 900;
+      background: #fff;
+      color: #000;
+    }
+
+  
+    /* 座位管理與大字列印標示 */
+    .seat-manage-row {
+      display: grid;
+      grid-template-columns: 120px 1fr auto;
+      gap: 10px;
+      align-items: end;
+      margin-bottom: 12px;
+    }
+    .seat-tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .seat-tag {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 5px 12px;
+      font-size: 0.84rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .seat-tag strong {
+      font-family: monospace;
+      color: var(--ink);
+    }
+    .seat-tag .seat-print-mini {
+      border: none;
+      background: var(--gold);
+      color: #fff;
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 0.75rem;
+      cursor: pointer;
+    }
+    .seat-tag .del {
+      cursor: pointer;
+      color: #999;
+      font-size: 0.95rem;
+      line-height: 1;
+    }
+    .seat-tag .del:hover { color: #c33; }
+    .seat-sign-receipt {
+      border: 3px solid #000;
+      border-radius: 8px;
+      padding: 10px 8px;
+      text-align: center;
+      background: #fff;
+      font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+    }
+    .seat-sign-kicker {
+      font-size: 10px;
+      letter-spacing: 3px;
+      font-weight: 700;
+      border-bottom: 2px solid #000;
+      padding-bottom: 4px;
+      margin-bottom: 8px;
+    }
+    .seat-sign-code {
+      font-size: 46px;
+      font-weight: 900;
+      letter-spacing: 4px;
+      line-height: 1.05;
+      margin: 4px 0;
+    }
+    .seat-sign-label {
+      display: inline-block;
+      background: #000;
+      color: #fff;
+      font-size: 15px;
+      font-weight: 800;
+      padding: 3px 12px;
+      border-radius: 999px;
+      margin: 4px 0 8px;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .seat-sign-note {
+      border: 1.5px solid #000;
+      border-radius: 6px;
+      padding: 8px 7px;
+      text-align: left;
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.45;
+      white-space: pre-wrap;
+      word-break: break-all;
+      background: #f7f5f1;
+      margin-top: 6px;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .seat-sign-footer {
+      margin-top: 8px;
+      font-size: 10px;
+      color: #333;
+      border-top: 1px dashed #000;
+      padding-top: 5px;
+    }
+    .seat-sign-qr svg {
+      width: 45mm;
+      height: 45mm;
+      display: block;
+      margin: 0 auto;
+    }
+    body.print-paper-80mm .seat-sign-line-title { font-size: 26px !important; letter-spacing: 3px !important; }
+      body.print-paper-80mm .seat-sign-qr svg {
+      width: 64mm;
+      height: 64mm;
+    }
+    @media (max-width: 560px) {
+      .seat-manage-row { grid-template-columns: 1fr; }
+    }
+
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js" crossorigin="anonymous"></script>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="logo">J<span>'</span>s Shop</div>
+      <div class="subtitle">Nail Appointment</div>
+      <div class="divider"></div>
+    </header>
+
+    <!-- 分頁導覽 + Google Sheet 直接開啟按鈕 -->
+    <div class="top-toolbar">
+      <div class="tab-nav" role="tablist">
+        <button type="button" class="tab-btn active" data-tab="booking">預約與紀錄</button>
+        <button type="button" class="tab-btn" data-tab="scan">掃碼報到</button>
+        <button type="button" class="tab-btn" data-tab="services">服務管理</button>
+        <button type="button" class="tab-btn" data-tab="email">Email / 08:00 排程</button>
+      </div>
+      <a class="sheet-link-btn" href="https://docs.google.com/spreadsheets/d/1cmeIh8O1V0g0c2TX1Hwsm2Yg0e1YDGOMr_MhXmuRXBc/edit?usp=sharing" target="_blank" rel="noopener noreferrer">
+        📊 開啟 08:00 排程表
+      </a>
+    </div>
+
+    <!-- 分頁 1：預約與紀錄 -->
+    <div class="tab-panel active" id="tab-booking">
+    <!-- 預約表單 -->
+    <div class="card">
+      <div class="card-title">📝 新增預約</div>
+      <form id="bookingForm">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="name">👤 姓名 *</label>
+            <input type="text" id="name" required placeholder="請輸入姓名" data-next="phone" />
+          </div>
+          <div class="form-group">
+            <label for="phone">📞 電話</label>
+            <input type="tel" id="phone" placeholder="09xx-xxx-xxx（選填）" data-next="email" />
+          </div>
+          <div class="form-group full">
+            <label for="email">✉️ Email（寄送預約提醒用）</label>
+            <input type="email" id="email" placeholder="example@gmail.com（選填）" data-next="dateDisplay" />
+          </div>
+
+          <!-- 自訂日期 -->
+          <div class="form-group">
+            <label for="dateDisplay">📅 預約日期 *</label>
+            <div class="picker-wrap">
+              <input type="text" id="dateDisplay" class="picker-input" readonly placeholder="點擊選擇日期" required data-next="timeDisplay" />
+              <input type="hidden" id="date" />
+              <div class="picker-popup" id="datePicker">
+                <div class="cal-header">
+                  <button type="button" class="cal-nav" id="calPrev">‹</button>
+                  <span class="cal-title" id="calTitle">2026年12月</span>
+                  <button type="button" class="cal-nav" id="calNext">›</button>
+                </div>
+                <div class="cal-weekdays">
+                  <span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span>
+                </div>
+                <div class="cal-days" id="calDays"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 自訂時間（時鐘式） -->
+          <div class="form-group">
+            <label for="timeDisplay">🕐 預約時間 *</label>
+            <div class="picker-wrap">
+              <input type="text" id="timeDisplay" class="picker-input" readonly placeholder="點擊選擇時間" required data-next="serviceCode" />
+              <input type="hidden" id="time" />
+              <div class="picker-popup" id="timePicker">
+                <div class="clock-picker">
+                  <div class="clock-col">
+                    <button type="button" class="clock-btn" id="hourUp">▲</button>
+                    <div class="clock-value" id="hourVal">10</div>
+                    <button type="button" class="clock-btn" id="hourDown">▼</button>
+                    <div class="clock-label">時</div>
+                  </div>
+                  <div class="clock-colon">:</div>
+                  <div class="clock-col">
+                    <button type="button" class="clock-btn" id="minUp">▲</button>
+                    <div class="clock-value" id="minVal">00</div>
+                    <button type="button" class="clock-btn" id="minDown">▼</button>
+                    <div class="clock-label">分</div>
+                  </div>
+                </div>
+                <div class="clock-actions">
+                  <button type="button" class="btn-secondary btn-sm" id="timeCancel">取消</button>
+                  <button type="button" class="btn-primary btn-sm" id="timeConfirm">確認</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 服務項目 -->
+          <div class="form-group full">
+            <label for="serviceCode">💅 服務項目 *（可直接輸入代碼 001 / 002）</label>
+            <div style="display:grid; grid-template-columns: 120px 1fr; gap:10px;">
+              <input type="text" id="serviceCode" placeholder="001" maxlength="10" data-next="memberYes" autocomplete="off" />
+              <input type="text" id="serviceName" placeholder="服務名稱" readonly style="background:#f0ebe3;" />
+            </div>
+            <div class="service-hint" id="serviceHint">輸入代碼後自動帶入名稱，或從下方點選</div>
+            <div class="service-list" id="serviceTags"></div>
+          </div>
+
+          <!-- 是否為會員 -->
+          <div class="form-group full">
+            <label>💎 是否為會員 *</label>
+            <div class="radio-group">
+              <label><input type="radio" name="member" id="memberYes" value="是" data-next="note" /> 是</label>
+              <label><input type="radio" name="member" id="memberNo" value="否" checked data-next="note" /> 否</label>
+            </div>
+          </div>
+
+          <!-- 指甲狀態勾選（可先勾選，也可印出後手寫勾選） -->
+          <div class="form-group full">
+            <label>✋ 指甲狀態勾選（可先勾選，未勾選印出時保留空白可手寫）</label>
+            <div class="nail-check-group">
+              <label><input type="checkbox" id="nailGeneral" value="一般" /> 一般</label>
+              <label><input type="checkbox" id="nailRemoval" value="原甲卸除" /> 原甲卸除</label>
+              <label><input type="checkbox" id="nailOtherCheck" value="其他" /> 其他</label>
+              <input type="text" id="nailOtherText" placeholder="其他說明（選填）" style="max-width:200px;padding:6px 10px;font-size:0.88rem;" />
+            </div>
+          </div>
+
+          <!-- 收款／付款狀態 -->
+          <div class="form-group">
+            <label for="paymentStatus">💰 收款／付款狀態</label>
+            <select id="paymentStatus">
+              <option value="未收" selected>未收</option>
+              <option value="已付訂金">已付訂金</option>
+              <option value="已結清">已結清</option>
+            </select>
+          </div>
+
+          <!-- 座位指派 -->
+          <div class="form-group">
+            <label for="seatCode">🪑 座位 SEAT</label>
+            <select id="seatCode">
+              <option value="Si01" selected>Si01（主位）</option>
+              <option value="Si02">Si02</option>
+              <option value="VIP01">VIP01</option>
+            </select>
+          </div>
+
+          <!-- 列印用途聯預設 -->
+          <div class="form-group">
+            <label for="receiptCopyMode">🧾 列印用途聯</label>
+            <select id="receiptCopyMode">
+              <option value="both" selected>客人收執 + 美甲師存聯（雙聯）</option>
+              <option value="guest">僅客人收執</option>
+              <option value="artist">僅美甲師存聯</option>
+            </select>
+          </div>
+
+          <!-- 列印紙張寬度 -->
+          <div class="form-group">
+            <label for="paperWidthSelect">📏 列印紙張寬度</label>
+            <select id="paperWidthSelect">
+              <option value="58mm" selected>58mm 熱感應紙</option>
+              <option value="80mm">80mm 熱感應紙</option>
+            </select>
+          </div>
+
+          <div class="form-group full">
+            <label for="note">📌 備註</label>
+            <textarea id="note" placeholder="例如：想要的款式、過敏資訊、特殊需求…" data-next="submit"></textarea>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button type="submit" class="btn-primary" id="submitBtn">確認預約</button>
+          <button type="button" class="btn-secondary" id="resetBtn">清空表單</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- 預約列表 -->
+    <div class="card">
+      <div class="list-header">
+        <div class="card-title" style="margin-bottom:0">📋 預約紀錄</div>
+        <div class="list-header-right">
+          <span class="count" id="selectedBadge">已選 0 筆</span>
+          <span class="count" id="countBadge">0 筆</span>
+        </div>
+      </div>
+
+      <div class="batch-bar" id="batchBar">
+        <div class="batch-left">
+          <label class="check-label">
+            <input type="checkbox" id="selectAllAppts" />
+            <span>全選</span>
+          </label>
+          <button type="button" class="btn-secondary btn-sm" id="clearSelectionBtn">取消選取</button>
+        </div>
+        <div class="batch-actions">
+          <button type="button" class="btn-print btn-sm" id="batchPrintBtn" disabled>🖨️ 批次列印</button>
+          <button type="button" class="btn-danger btn-sm" id="batchDeleteBtn" disabled>🗑️ 批次刪除</button>
+        </div>
+      </div>
+
+      <div class="print-opt-row" style="grid-template-columns: repeat(4, 1fr);">
+        <div>
+          <label for="globalPaperWidth">📏 紙張寬度</label>
+          <select id="globalPaperWidth">
+            <option value="58mm" selected>58mm 熱感紙</option>
+            <option value="80mm">80mm 熱感紙</option>
+          </select>
+        </div>
+        <div>
+          <label for="globalCopyMode">🧾 列印用途聯</label>
+          <select id="globalCopyMode">
+            <option value="both" selected>雙聯（客人收執＋美甲師存聯）</option>
+            <option value="guest">僅客人收執</option>
+            <option value="artist">僅美甲師存聯</option>
+          </select>
+        </div>
+        <div>
+          <label for="globalPayFilter">💰 單據付款標記覆蓋</label>
+          <select id="globalPayFilter">
+            <option value="keep" selected>依各筆紀錄顯示</option>
+            <option value="未收">未收</option>
+            <option value="已付訂金">已付訂金</option>
+            <option value="已結清">已結清</option>
+          </select>
+        </div>
+        <div>
+          <label for="globalNailHint">✋ 指甲勾選提示</label>
+          <input type="text" id="globalNailHint" value="電腦勾選＋手寫空白" readonly style="background:#f0ebe3;" />
+        </div>
+      </div>
+      <div class="backup-bar">
+        <span class="backup-note">資料儲存在瀏覽器本機（依檔案網址/路徑分開）；換檔或換電腦前可先匯出備份。</span>
+        <div class="backup-btns">
+          <button type="button" class="btn-secondary btn-sm" id="exportJsonBtn">💾 匯出備份 JSON</button>
+          <button type="button" class="btn-secondary btn-sm" id="importJsonBtn">📂 匯入備份 JSON</button>
+          <input type="file" id="importJsonFile" accept=".json,application/json" style="display:none;" />
+        </div>
+      </div>
+
+      <div class="backup-bar" id="legacyRecoveryBar" style="display:none;background:#fff8eb;border:1px solid #e6cfa3;border-radius:10px;padding:10px 14px;margin-bottom:12px;">
+        <span class="backup-note" id="legacyRecoveryText" style="color:#7a561c;">偵測到舊版或備份預約紀錄</span>
+        <button type="button" class="btn-primary btn-sm" id="recoverLegacyBtn" style="flex:none;">一鍵復原舊預約</button>
+      </div>
+            <div class="quick-stats-bar" id="quickStatsBar">
+        <div class="stat-tile active-tile" data-quick="all">
+          <div class="stat-num" id="statTotal">0</div>
+          <div class="stat-lbl">全部預約</div>
+        </div>
+        <div class="stat-tile" data-quick="today">
+          <div class="stat-num" id="statToday">0</div>
+          <div class="stat-lbl">今日預約</div>
+        </div>
+        <div class="stat-tile" data-quick="active">
+          <div class="stat-num" id="statActive">0</div>
+          <div class="stat-lbl">待報到</div>
+        </div>
+        <div class="stat-tile" data-quick="arrived">
+          <div class="stat-num" id="statArrived">0</div>
+          <div class="stat-lbl">已報到</div>
+        </div>
+      </div>
+      <div class="search-row">
+        <input type="search" id="listSearchInput" placeholder="搜尋姓名、電話、QR 編號或服務項目…" autocomplete="off" />
+        <button type="button" class="btn-secondary btn-sm" id="jumpTodayBtn">只看今日</button>
+        <button type="button" class="btn-secondary btn-sm" id="clearSearchBtn">清除</button>
+      </div>
+      <div class="status-filter-row" id="statusFilterRow">
+        <button type="button" class="filter-chip active" data-filter="all">全部</button>
+        <button type="button" class="filter-chip" data-filter="active">待報到</button>
+        <button type="button" class="filter-chip" data-filter="arrived">已報到</button>
+        <button type="button" class="filter-chip" data-filter="cancelled">已取消</button>
+        <button type="button" class="filter-chip" data-filter="seat_Si01">座位 Si01</button>
+      </div>
+      <div id="appointmentList">
+        <div class="empty-state"><p>目前還沒有預約紀錄</p></div>
+      </div>
+    </div>
+    </div>
+
+    <!-- 分頁 2：掃碼報到 -->
+    <div class="tab-panel" id="tab-scan">
+    <!-- 條碼掃描 / 預約單查詢 -->
+    <div class="card">
+      <div class="card-title">🔍 QR Code 掃描查詢預約單</div>
+      <div class="scan-row">
+        <input type="text" id="scanInput" placeholder="使用條碼槍掃描或輸入預約編號（如：JS-XXXXXX 或 6碼編號）" autocomplete="off" />
+        <button type="button" class="btn-primary btn-sm" id="scanSearchBtn">查詢</button>
+        <button type="button" class="btn-secondary btn-sm" id="toggleCameraBtn">相機掃碼</button>
+      </div>
+      <div class="scan-status" id="scanStatus">支援 2D 掃碼槍直接掃 QR Code（按 Enter 自動帶出），或開啟相機掃碼。</div>
+      <div class="recent-codes-row" id="recentCodesRow">
+        <span>快速帶入：</span>
+      </div>
+      <div class="scan-result-card" id="scanResultCard">
+        <div class="scan-result-top">
+          <div>
+            <div class="scan-result-name" id="scanResName">—</div>
+            <div id="scanResBadges" style="margin-top:4px;"></div>
+          </div>
+          <span class="appt-service" id="scanResService">—</span>
+        </div>
+        <div class="scan-result-grid" id="scanResGrid"></div>
+        <div class="scan-result-actions">
+          <button type="button" class="btn-arrive btn-sm" id="scanResArriveBtn">✅ 掃碼報到並列印</button>
+          <button type="button" class="btn-print btn-sm" id="scanResPrintBtn">🖨️ 列印</button>
+          <button type="button" class="btn-edit btn-sm" id="scanResEditBtn">編輯預約</button>
+          <button type="button" class="btn-secondary btn-sm" id="scanResCopyBtn">複製編號</button>
+          <button type="button" class="btn-cancel-appt btn-sm" id="scanResCancelBtn">取消預約</button>
+        </div>
+      </div>
+
+      <div class="camera-box" id="cameraBox">
+        <video id="cameraVideo" class="camera-video" playsinline muted></video>
+        <div class="camera-actions">
+          <span id="cameraHint">正在啟動相機…</span>
+          <button type="button" class="btn-danger" id="stopCameraBtn">關閉相機</button>
+        </div>
+      </div>
+    </div>
+
+    </div>
+
+    <!-- 分頁 3：服務管理 -->
+    <div class="tab-panel" id="tab-services">
+    <!-- 服務項目管理 -->
+    <div class="card">
+      <div class="card-title">💅 服務項目管理</div>
+      <div class="add-service-box">
+        <div class="add-service-row">
+          <div class="form-group">
+            <label>代碼</label>
+            <input type="text" id="newCode" placeholder="003" maxlength="10" />
+          </div>
+          <div class="form-group">
+            <label>服務名稱</label>
+            <input type="text" id="newName" placeholder="例如：卸甲保養" />
+          </div>
+          <button type="button" class="btn-primary btn-sm" id="addServiceBtn">新增</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 座位管理與大字列印 -->
+    <div class="card">
+      <div class="card-title">🪑 座位管理與大字標示列印</div>
+      <div class="seat-manage-row">
+        <div class="form-group">
+          <label for="newSeatCode">座位代碼 *</label>
+          <input type="text" id="newSeatCode" placeholder="例如：Si03" maxlength="12" />
+        </div>
+        <div class="form-group">
+          <label for="newSeatLabel">座位名稱／說明（選填）</label>
+          <input type="text" id="newSeatLabel" placeholder="例如：窗邊位、VIP 沙發" />
+        </div>
+        <button type="button" class="btn-primary btn-sm" id="addSeatBtn">新增座位</button>
+      </div>
+      <div class="seat-tag-list" id="seatTags"></div>
+
+      <div class="add-service-box" style="margin-top:16px;">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="printSeatSelect">選擇要列印的座位</label>
+            <select id="printSeatSelect"></select>
+          </div>
+          <div class="form-group">
+            <label for="printSeatNote">座位標示備註（可留白或填寫提醒）</label>
+            <input type="text" id="printSeatNote" placeholder="例如：請先消毒桌面、僅供卸甲、VIP 專用…" />
+          </div>
+        </div>
+        <div class="btn-row" style="margin-top:14px;">
+          <select id="printSeatPaperWidth" style="max-width:170px;padding:10px 12px;font-size:0.9rem;">
+            <option value="58mm" selected>58mm 熱感紙</option>
+            <option value="80mm">80mm 熱感紙</option>
+          </select>
+          <button type="button" class="btn-print" id="printSeatSignBtn" style="padding:11px 20px;font-size:0.92rem;">🖨️ 列印大字座位標示</button>
+        </div>
+      </div>
+    </div>
+
+    </div>
+
+    <!-- 分頁 4：Email / 08:00 排程 -->
+    <div class="tab-panel" id="tab-email">
+
+    <!-- 雲端同步設定（電腦 <-> 手機跨裝置同步） -->
+    <div class="card" id="cloudSyncCard">
+      <div class="card-title">☁️ 跨裝置雲端同步（Firebase Firestore）</div>
+      <div class="line-grid">
+        <div class="form-group">
+          <label for="fbApiKey">Firebase API Key</label>
+          <input type="text" id="fbApiKey" placeholder="AIzaSy..." autocomplete="off" />
+        </div>
+        <div class="form-group">
+          <label for="fbProjectId">Firebase Project ID</label>
+          <input type="text" id="fbProjectId" placeholder="your-project-id" autocomplete="off" />
+        </div>
+        <div class="form-group">
+          <label for="fbCollection">Collection 名稱</label>
+          <input type="text" id="fbCollection" value="js_shop_appointments" autocomplete="off" />
+        </div>
+        <div class="form-group">
+          <label for="fbSyncStatus">同步狀態</label>
+          <input type="text" id="fbSyncStatus" value="未啟用（僅本機）" readonly style="background:#f0ebe3;" />
+        </div>
+      </div>
+      <div class="btn-row" style="margin-top:16px;">
+        <button type="button" class="btn-primary" id="saveCloudBtn">儲存並啟動即時同步</button>
+        <button type="button" class="btn-secondary" id="syncNowBtn">立即雙向同步</button>
+      </div>
+      <div class="backup-note" style="margin-top:10px;">
+        電腦與手機填入同一個 <strong>Project ID</strong> 與 <strong>API Key</strong> 後，新增/編輯/報到/取消預約會自動同步到 Firestore。
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">⏰ 08:00 每日排程試算表連動</div>
+      <div class="backup-note" style="margin-bottom:12px;">
+        每日 08:00 自動寄信排程由 Google Sheet（<code>Appointments</code> 分頁）與 Apps Script <code>sendToday0800Reminders()</code> 執行；防重複旗標為 <code>J</code> 欄（<code>reminded_0800 = DONE</code>）。
+      </div>
+      <div class="btn-row" style="margin-top:0;">
+        <a class="sheet-link-btn" href="https://docs.google.com/spreadsheets/d/1cmeIh8O1V0g0c2TX1Hwsm2Yg0e1YDGOMr_MhXmuRXBc/edit?usp=sharing" target="_blank" rel="noopener noreferrer">📊 直接開啟 Google Sheet 排程表</a>
+        <button type="button" class="btn-secondary" id="copySheetUrlBtn">複製試算表網址</button>
+      </div>
+    </div>
+    <!-- EmailJS 提醒設定（固定寄給美甲師：jsnail2026@gmail.com） -->
+    <div class="card">
+      <div class="card-title">EmailJS 美甲師即時寄信設定（固定收件人：jsnail2026@gmail.com）</div>
+      <div class="line-grid">
+        <div class="form-group">
+          <label for="ejsPublicKey">EmailJS Public Key *</label>
+          <input type="text" id="ejsPublicKey" placeholder="例如：user_xxxxxxxxxxxx" autocomplete="off" />
+        </div>
+        <div class="form-group">
+          <label for="ejsServiceId">EmailJS Service ID *</label>
+          <input type="text" id="ejsServiceId" placeholder="例如：service_xxxxxxx" autocomplete="off" />
+        </div>
+        <div class="form-group">
+          <label for="ejsTemplateId">EmailJS Template ID *</label>
+          <input type="text" id="ejsTemplateId" placeholder="例如：template_xxxxxxx" autocomplete="off" />
+        </div>
+        <div class="form-group">
+          <label for="artistEmail">唯一收件 Email（已鎖定）</label>
+          <input type="email" id="artistEmail" value="jsnail2026@gmail.com" readonly style="background:#f0ebe3;" />
+        </div>
+        <div class="form-group full">
+          <label for="emailSubject">信件主旨範本</label>
+          <input type="text" id="emailSubject" placeholder="【J's Shop 美甲師提醒｜{stage}】{name} - {date} {time}" />
+        </div>
+        <div class="form-group full">
+          <label for="emailTemplate">信件內容範本（可用變數：{stage} {name} {code} {date} {time} {service} {member} {phone} {note}）</label>
+          <textarea id="emailTemplate" rows="3"></textarea>
+        </div>
+      </div>
+      <div class="btn-row" style="margin-top:16px;">
+        <button type="button" class="btn-primary" id="saveEmailConfigBtn">儲存 EmailJS 設定</button>
+        <button type="button" class="btn-secondary" id="testEmailSendBtn">發送測試信給 jsnail2026@gmail.com</button>
+      </div>
+      <div class="backup-note" style="margin-top:10px;">
+        純前端免 GAS 部署：按「美甲師 Email 提醒」會直接透過 EmailJS 立刻寄出給 <strong>jsnail2026@gmail.com</strong>。請在 EmailJS 範本中使用 <code>{{to_email}}</code>、<code>{{subject}}</code>、<code>{{message}}</code>（或 <code>{{name}}</code>、<code>{{date}}</code>、<code>{{time}}</code>、<code>{{service}}</code>、<code>{{code}}</code>、<code>{{phone}}</code>、<code>{{note}}</code>）。
+      </div>
+    </div>
+    </div>
+  </div>
+
+  <!-- 編輯預約視窗 -->
+  <div class="arrive-modal-backdrop" id="editModal">
+    <div class="arrive-modal" style="max-width:500px;">
+      <div class="arrive-modal-title" style="color:var(--ink);">編輯預約資料</div>
+      <div class="arrive-modal-desc" id="editModalDesc">修改後將保留原本的預約編號與 QR Code。</div>
+      <div class="edit-modal-grid">
+        <div>
+          <label for="editName">👤 姓名 *</label>
+          <input type="text" id="editName" placeholder="請輸入姓名" />
+        </div>
+        <div>
+          <label for="editPhone">📞 電話</label>
+          <input type="tel" id="editPhone" placeholder="選填" />
+        </div>
+        <div>
+          <label for="editDate">📅 預約日期 *</label>
+          <input type="date" id="editDate" />
+        </div>
+        <div>
+          <label for="editTime">🕐 預約時間 *</label>
+          <input type="time" id="editTime" />
+        </div>
+        <div>
+          <label for="editService">💅 服務項目 *</label>
+          <select id="editService"></select>
+        </div>
+        <div>
+          <label for="editMember">💎 是否為會員</label>
+          <select id="editMember">
+            <option value="否">否</option>
+            <option value="是">是</option>
+          </select>
+        </div>
+        <div>
+          <label for="editEmail">客人 Email（提醒用）</label>
+          <input type="email" id="editEmail" placeholder="example@gmail.com" />
+        </div>
+        <div>
+          <label for="editRemindStatus">提醒狀態</label>
+          <input type="text" id="editRemindStatus" readonly style="background:#f0ebe3;" value="尚未發送" />
+        </div>
+        <div>
+          <label for="editPaymentStatus">💰 收款／付款狀態</label>
+          <select id="editPaymentStatus">
+            <option value="未收">未收</option>
+            <option value="已付訂金">已付訂金</option>
+            <option value="已結清">已結清</option>
+          </select>
+        </div>
+        <div>
+          <label for="editSeatCode">🪑 座位 SEAT</label>
+          <select id="editSeatCode">
+            <option value="Si01">Si01（主位）</option>
+            <option value="Si02">Si02</option>
+            <option value="VIP01">VIP01</option>
+          </select>
+        </div>
+        <div>
+          <label for="editNailOther">指甲狀態「其他」說明</label>
+          <input type="text" id="editNailOther" placeholder="選填" />
+        </div>
+        <div class="full">
+          <label>指甲狀態勾選</label>
+          <div class="nail-check-group">
+            <label><input type="checkbox" id="editNailGeneral" /> 一般</label>
+            <label><input type="checkbox" id="editNailRemoval" /> 原甲卸除</label>
+            <label><input type="checkbox" id="editNailOtherCheck" /> 其他</label>
+          </div>
+        </div>        <div class="full">
+          <label for="editNote">📌 備註</label>
+          <textarea id="editNote" rows="2" placeholder="款式、特殊需求…"></textarea>
+        </div>
+      </div>
+      <div class="arrive-modal-actions">
+        <button type="button" class="btn-secondary btn-sm" id="editCancelBtn">取消</button>
+        <button type="button" class="btn-primary btn-sm" id="editSaveBtn" style="flex:none;">儲存變更</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 預約人已到 QR Code 掃描驗證視窗 -->
+  <div class="arrive-modal-backdrop" id="arriveModal">
+    <div class="arrive-modal">
+      <div class="arrive-modal-title">報到確認｜請先掃描 QR Code</div>
+      <div class="arrive-modal-desc" id="arriveModalDesc">請使用 2D 掃碼槍或相機掃描該筆預約單的 QR Code，驗證成功後將自動標記已到並開啟 「預約已到單」列印。</div>
+      <video id="arriveCamVideo" class="arrive-cam-video" playsinline muted></video>
+      <div class="arrive-modal-input-row">
+        <input type="text" id="arriveScanInput" placeholder="請刷 QR Code 或輸入預約編號" autocomplete="off" />
+        <button type="button" class="btn-arrive btn-sm" id="arriveVerifyBtn">✅ 驗證並列印</button>
+      </div>
+      <div class="arrive-modal-status" id="arriveModalStatus"></div>
+      <div class="arrive-modal-actions">
+        <button type="button" class="btn-secondary btn-sm" id="arriveCamBtn">開啟相機掃碼</button>
+        <button type="button" class="btn-danger btn-sm" id="arriveCloseBtn">取消</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 自訂取消預約確認視窗 -->
+  <div class="arrive-modal-backdrop" id="cancelModal">
+    <div class="arrive-modal" style="max-width:440px;">
+      <div class="arrive-modal-title" style="color:#8e2424;">確認取消預約</div>
+      <div class="arrive-modal-desc" id="cancelModalDesc">
+        確定要取消這筆預約嗎？按下確認後，該筆預約紀錄將直接畫上刪除線標記為已取消，並立即列印 「取消單」。
+      </div>
+      <div style="margin-bottom:14px;">
+        <label for="cancelReasonInput" style="font-size:0.84rem;color:var(--muted);display:block;margin-bottom:6px;">取消原因（選填，將印在取消單上）</label>
+        <input type="text" id="cancelReasonInput" placeholder="例如：客人臨時有事、改期…" autocomplete="off" />
+      </div>
+      <div class="arrive-modal-actions">
+        <button type="button" class="btn-secondary btn-sm" id="cancelModalCloseBtn">返回</button>
+        <button type="button" class="btn-cancel-appt btn-sm" id="cancelModalConfirmBtn" style="flex:none;">🚫 確認取消並列印</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="printArea"></div>
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const APPT_KEY = 'js_shop_appointments';
+    const SERVICE_KEY = 'js_shop_services';
+    const DEFAULT_SERVICES = [{"code": "001", "name": "一般美甲"}, {"code": "002", "name": "特殊美甲"}, {"code": "003", "name": "其他"}];
+
+    var selectedIds = [];
+    var highlightedId = null;
+
+    // ========== 工具 ==========
+    var PRINT_STYLE_ID = 'dynamicPrintPageStyle';
+    function getSelectedPaperWidth(explicit) {
+      if (explicit === '80mm' || explicit === '58mm') return explicit;
+      var sel = document.getElementById('globalPaperWidth');
+      return (sel && sel.value === '80mm') ? '80mm' : '58mm';
+    }
+    function applyPrintPaperWidth(paperW) {
+      var w = (paperW === '80mm') ? '80mm' : '58mm';
+      document.body.classList.toggle('print-paper-80mm', w === '80mm');
+      var st = document.getElementById(PRINT_STYLE_ID);
+      if (!st) {
+        st = document.createElement('style');
+        st.id = PRINT_STYLE_ID;
+        document.head.appendChild(st);
+      }
+      st.textContent = '@media print { @page { size: ' + w + ' auto; margin: 0; } }';
+    }
+    function clearPrintPaperWidth() {
+      document.body.classList.remove('print-paper-80mm');
+      var st = document.getElementById(PRINT_STYLE_ID);
+      if (st) st.textContent = '';
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2500);
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    var DEFAULT_SEAT = 'Si01';
+    function getSeatCode(item) {
+      return (item && item.seatCode) ? String(item.seatCode).trim().toUpperCase() : DEFAULT_SEAT;
+    }
+    function hasSeatConflict(date, time, seatCode, excludeId) {
+      if (!date || !time) return false;
+      var targetSeat = (seatCode || DEFAULT_SEAT).toUpperCase();
+      return getAppointments().some(function(a) {
+        if (a.cancelled) return false;
+        if (excludeId && a.id === excludeId) return false;
+        return a.date === date && a.time === time && getSeatCode(a) === targetSeat;
+      });
+    }
+
+    function getShortCode(item) {
+      if (item.barcodeCode) return item.barcodeCode;
+      return 'JS' + item.id.slice(-6).toUpperCase().replace(/[^A-Z0-9]/g, '0');
+    }
+
+    // ========== 內建 QR Code 向量產生器（離線可用，支援英數/編號，ECC L） ==========
+    // 內建最小 QR Code 編碼器（Version 1~3 Byte 模式，無需網路/外部套件）
+    var QrGen = (function() {
+      // 標準 QR Code 編碼器（支援 Version 1..14 Byte 模式，ECC Level L，含正確版本資訊、交錯區塊與遮罩評估）
+      var EXP = new Array(512), LOG = new Array(256);
+      for (var i = 0, x = 1; i < 255; i++) {
+        EXP[i] = x; LOG[x] = i;
+        x <<= 1; if (x & 256) x ^= 0x11d;
+      }
+      for (var i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
+
+      function gfMul(a, b) {
+        return (a === 0 || b === 0) ? 0 : EXP[LOG[a] + LOG[b]];
+      }
+      function rsGenPoly(ecLen) {
+        var p = [1];
+        for (var i = 0; i < ecLen; i++) {
+          var next = new Array(p.length + 1).fill(0);
+          for (var j = 0; j < p.length; j++) {
+            next[j] ^= p[j];
+            next[j + 1] ^= gfMul(p[j], EXP[i]);
+          }
+          p = next;
+        }
+        return p;
+      }
+      function rsEncode(data, ecLen) {
+        var gen = rsGenPoly(ecLen);
+        var res = new Array(ecLen).fill(0);
+        for (var i = 0; i < data.length; i++) {
+          var factor = data[i] ^ res[0];
+          res.shift(); res.push(0);
+          if (factor !== 0) {
+            for (var j = 0; j < ecLen; j++) res[j] ^= gfMul(gen[j + 1], factor);
+          }
+        }
+        return res;
+      }
+
+      // ECC Level L: [v, n, d, e, alignCoords, [g1, d1, g2, d2]]
+      var VERS = [
+        { v: 1,  n: 21, d: 19,  e: 7,  a: [],           b: [1, 19, 0, 0] },
+        { v: 2,  n: 25, d: 34,  e: 10, a: [6, 18],      b: [1, 34, 0, 0] },
+        { v: 3,  n: 29, d: 55,  e: 15, a: [6, 22],      b: [1, 55, 0, 0] },
+        { v: 4,  n: 33, d: 80,  e: 20, a: [6, 26],      b: [1, 80, 0, 0] },
+        { v: 5,  n: 37, d: 108, e: 26, a: [6, 30],      b: [1, 108, 0, 0] },
+        { v: 6,  n: 41, d: 136, e: 18, a: [6, 34],      b: [2, 68, 0, 0] },
+        { v: 7,  n: 45, d: 156, e: 20, a: [6, 22, 38],  b: [2, 78, 0, 0] },
+        { v: 8,  n: 49, d: 194, e: 24, a: [6, 24, 42],  b: [2, 97, 1, 98] },
+        { v: 9,  n: 53, d: 232, e: 30, a: [6, 26, 46],  b: [2, 116, 2, 117] },
+        { v: 10, n: 57, d: 274, e: 18, a: [6, 28, 50],  b: [2, 68, 2, 69] }
+      ];
+
+      // ECC Level L format info for mask 0..7 (ISO/IEC 18004)
+      var FMT_L = [0x77c4, 0x72f3, 0x7daa, 0x789d, 0x662f, 0x6318, 0x6c41, 0x6976];
+      var VER_INFO = {
+        7: 0x07c94, 8: 0x085bc, 9: 0x09a99, 10: 0x0a4d3
+      };
+
+      function toUtf8Bytes(str) {
+        var out = [];
+        for (var i = 0; i < str.length; i++) {
+          var c = str.charCodeAt(i);
+          if (c < 0x80) out.push(c);
+          else if (c < 0x800) { out.push(0xc0 | (c >> 6), 0x80 | (c & 0x3f)); }
+          else { out.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 0x3f), 0x80 | (c & 0x3f)); }
+        }
+        return out;
+      }
+
+      function encodeCodewords(text) {
+        var bytes = toUtf8Bytes(text);
+        var ver = VERS[VERS.length - 1];
+        for (var i = 0; i < VERS.length; i++) {
+          var ccBits = VERS[i].v >= 10 ? 16 : 8;
+          var maxBytes = VERS[i].d - Math.ceil((4 + ccBits) / 8);
+          if (bytes.length <= maxBytes) { ver = VERS[i]; break; }
+        }
+        var bits = [];
+        function pushBits(val, len) {
+          for (var b = len - 1; b >= 0; b--) bits.push((val >>> b) & 1);
+        }
+        pushBits(4, 4); // Byte mode
+        pushBits(bytes.length, ver.v >= 10 ? 16 : 8);
+        for (var i = 0; i < bytes.length; i++) pushBits(bytes[i], 8);
+        pushBits(0, Math.min(4, ver.d * 8 - bits.length));
+        while (bits.length % 8 !== 0) bits.push(0);
+
+        var data = [];
+        for (var i = 0; i < bits.length; i += 8) {
+          var byte = 0;
+          for (var b = 0; b < 8; b++) byte = (byte << 1) | bits[i + b];
+          data.push(byte);
+        }
+        var pad = [0xec, 0x11], pi = 0;
+        while (data.length < ver.d) data.push(pad[pi++ & 1]);
+
+        var g1 = ver.b[0], d1 = ver.b[1], g2 = ver.b[2], d2 = ver.b[3];
+        var totalBlocks = g1 + g2;
+        var dataBlocks = [], ecBlocks = [], offset = 0;
+        for (var b = 0; b < totalBlocks; b++) {
+          var len = b < g1 ? d1 : d2;
+          var part = data.slice(offset, offset + len);
+          offset += len;
+          dataBlocks.push(part);
+          ecBlocks.push(rsEncode(part, ver.e));
+        }
+        var interleaved = [];
+        var maxLen = Math.max(d1, d2);
+        for (var i = 0; i < maxLen; i++) {
+          for (var b = 0; b < totalBlocks; b++) {
+            if (i < dataBlocks[b].length) interleaved.push(dataBlocks[b][i]);
+          }
+        }
+        for (var i = 0; i < ver.e; i++) {
+          for (var b = 0; b < totalBlocks; b++) {
+            interleaved.push(ecBlocks[b][i]);
+          }
+        }
+        return { ver: ver, all: interleaved };
+      }
+
+      function maskFn(maskId, r, c) {
+        if (maskId === 0) return (r + c) % 2 === 0;
+        if (maskId === 1) return r % 2 === 0;
+        if (maskId === 2) return c % 3 === 0;
+        if (maskId === 3) return (r + c) % 3 === 0;
+        if (maskId === 4) return (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0;
+        if (maskId === 5) return ((r * c) % 2) + ((r * c) % 3) === 0;
+        if (maskId === 6) return (((r * c) % 2) + ((r * c) % 3)) % 2 === 0;
+        return (((r + c) % 2) + ((r * c) % 3)) % 2 === 0;
+      }
+
+      function penaltyScore(m) {
+        var n = m.length, score = 0;
+        for (var r = 0; r < n; r++) {
+          var run = 1;
+          for (var c = 1; c < n; c++) {
+            if (m[r][c] === m[r][c - 1]) run++;
+            else { if (run >= 5) score += 3 + (run - 5); run = 1; }
+          }
+          if (run >= 5) score += 3 + (run - 5);
+        }
+        for (var c = 0; c < n; c++) {
+          var run = 1;
+          for (var r = 1; r < n; r++) {
+            if (m[r][c] === m[r - 1][c]) run++;
+            else { if (run >= 5) score += 3 + (run - 5); run = 1; }
+          }
+          if (run >= 5) score += 3 + (run - 5);
+        }
+        return score;
+      }
+
+      function makeMatrix(text) {
+        var enc = encodeCodewords(text);
+        var n = enc.ver.n;
+        var base = Array.from({ length: n }, function() { return new Array(n).fill(0); });
+        var isFunc = Array.from({ length: n }, function() { return new Array(n).fill(false); });
+
+        function setMod(r, c, v, fn) {
+          if (r < 0 || c < 0 || r >= n || c >= n) return;
+          base[r][c] = v ? 1 : 0;
+          if (fn) isFunc[r][c] = true;
+        }
+        function placeFinder(r0, c0) {
+          for (var r = -1; r <= 7; r++) {
+            for (var c = -1; c <= 7; c++) {
+              var on = (r >= 0 && r <= 6 && c >= 0 && c <= 6) &&
+                (r === 0 || r === 6 || c === 0 || c === 6 || (r >= 2 && r <= 4 && c >= 2 && c <= 4));
+              setMod(r0 + r, c0 + c, on, true);
+            }
+          }
+        }
+        placeFinder(0, 0);
+        placeFinder(0, n - 7);
+        placeFinder(n - 7, 0);
+
+        for (var i = 8; i < n - 8; i++) {
+          setMod(6, i, i % 2 === 0, true);
+          setMod(i, 6, i % 2 === 0, true);
+        }
+        var ap = enc.ver.a;
+        for (var ai = 0; ai < ap.length; ai++) {
+          for (var aj = 0; aj < ap.length; aj++) {
+            var ar = ap[ai], ac = ap[aj];
+            if (isFunc[ar][ac]) continue;
+            for (var r = -2; r <= 2; r++) {
+              for (var c = -2; c <= 2; c++) {
+                var on = Math.abs(r) === 2 || Math.abs(c) === 2 || (r === 0 && c === 0);
+                setMod(ar + r, ac + c, on, true);
+              }
+            }
+          }
+        }
+        setMod(4 * enc.ver.v + 9, 8, 1, true);
+
+        // Reserve format info cells
+        for (var i = 0; i < 9; i++) {
+          if (i !== 6) { isFunc[8][i] = true; isFunc[i][8] = true; }
+        }
+        for (var i = 0; i < 8; i++) {
+          isFunc[8][n - 1 - i] = true;
+          isFunc[n - 1 - i][8] = true;
+        }
+        // Reserve version info cells (v >= 7)
+        if (enc.ver.v >= 7 && VER_INFO[enc.ver.v]) {
+          var vi = VER_INFO[enc.ver.v];
+          for (var i = 0; i < 18; i++) {
+            var vb = (vi >>> i) & 1;
+            var r = Math.floor(i / 3), c = n - 11 + (i % 3);
+            setMod(r, c, vb, true);
+            setMod(c, r, vb, true);
+          }
+        }
+
+        // Data placement
+        var bits = [];
+        for (var i = 0; i < enc.all.length; i++) {
+          for (var b = 7; b >= 0; b--) bits.push((enc.all[i] >>> b) & 1);
+        }
+        var bi = 0, up = true;
+        for (var col = n - 1; col >= 1; col -= 2) {
+          if (col === 6) col--;
+          for (var step = 0; step < n; step++) {
+            var r = up ? (n - 1 - step) : step;
+            for (var d = 0; d < 2; d++) {
+              var c = col - d;
+              if (!isFunc[r][c]) {
+                base[r][c] = bi < bits.length ? bits[bi++] : 0;
+              }
+            }
+          }
+          up = !up;
+        }
+
+        var bestM = null, bestScore = 1e9;
+        for (var maskId = 0; maskId < 8; maskId++) {
+          var m = base.map(function(row) { return row.slice(); });
+          for (var r = 0; r < n; r++) {
+            for (var c = 0; c < n; c++) {
+              if (!isFunc[r][c] && maskFn(maskId, r, c)) m[r][c] ^= 1;
+            }
+          }
+          var fmt = FMT_L[maskId];
+          for (var i = 0; i < 15; i++) {
+            var v = (fmt >>> i) & 1;
+            if (i < 6) m[i][8] = v;
+            else if (i < 8) m[i + 1][8] = v;
+            else m[n - 15 + i][8] = v;
+            if (i < 8) m[8][n - 1 - i] = v;
+            else if (i < 9) m[8][7] = v;
+            else m[8][14 - i] = v;
+          }
+          var sc = penaltyScore(m);
+          if (sc < bestScore) { bestScore = sc; bestM = m; }
+        }
+        return bestM;
+      }
+
+      return { makeMatrix: makeMatrix };
+    })();
+
+    function buildQrSvg(text, sizePx) {
+      var raw = String(text || '').trim();
+      var clean = /^https?:\/\//i.test(raw) ? raw : raw.toUpperCase();
+      if (!clean) clean = 'JS000000';
+      var m = QrGen.makeMatrix(clean);
+      var n = m.length;
+      var q = 4; // Quiet zone (4 modules)
+      var total = n + q * 2;
+      var rects = '';
+      for (var r = 0; r < n; r++) {
+        for (var c = 0; c < n; c++) {
+          if (m[r][c]) {
+            rects += '<rect x="' + (c + q) + '" y="' + (r + q) + '" width="1" height="1" fill="#000"/>';
+          }
+        }
+      }
+      var sz = sizePx ? (' width="' + sizePx + '" height="' + sizePx + '"') : '';
+      return '<svg viewBox="0 0 ' + total + ' ' + total + '"' + sz +
+        ' xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges" role="img" aria-label="預約 QR Code ' + escapeHtml(clean) + '">' +
+        '<rect x="0" y="0" width="' + total + '" height="' + total + '" fill="#fff"/>' +
+        rects + '</svg>';
+    }
+
+    // ========== 服務項目 ==========
+    function getServices() {
+      try {
+        const data = JSON.parse(localStorage.getItem(SERVICE_KEY));
+        if (Array.isArray(data) && data.length) return data;
+      } catch(e) {}
+      var seeded = DEFAULT_SERVICES.slice();
+      saveServices(seeded);
+      return seeded;
+    }
+
+    function saveServices(list) {
+      localStorage.setItem(SERVICE_KEY, JSON.stringify(list));
+    }
+
+    function renderServiceTags() {
+      const list = getServices();
+      const box = document.getElementById('serviceTags');
+      box.innerHTML = list.map(function(s) {
+        var delBtn = (s.code !== '001' && s.code !== '002')
+          ? '<span class="del" data-del="' + s.code + '">×</span>'
+          : '';
+        return '<div class="service-tag" data-code="' + s.code + '" title="點擊選取">' +
+          '<span class="code">' + s.code + '</span> ' + s.name + delBtn +
+          '</div>';
+      }).join('');
+
+      box.querySelectorAll('.service-tag').forEach(function(tag) {
+        tag.addEventListener('click', function(e) {
+          if (e.target.classList.contains('del')) return;
+          var code = tag.getAttribute('data-code');
+          document.getElementById('serviceCode').value = code;
+          resolveServiceCode(code);
+        });
+      });
+
+      box.querySelectorAll('.del').forEach(function(btn) {
+        btn.addEventListener('click', function(e) {
+          e.stopPropagation();
+          var code = btn.getAttribute('data-del');
+          if (!confirm('確定刪除服務「' + code + '」？')) return;
+          var list = getServices().filter(function(s) { return s.code !== code; });
+          saveServices(list);
+          renderSeatTags();
+        renderSeatSelects();
+        renderServiceTags();
+          showToast('已刪除服務項目');
+        });
+      });
+    }
+
+    function resolveServiceCode(code) {
+      var services = getServices();
+      var found = services.find(function(s) { return s.code === code.trim(); });
+      var nameInput = document.getElementById('serviceName');
+      var hint = document.getElementById('serviceHint');
+      if (found) {
+        nameInput.value = found.name;
+        hint.textContent = '✓ 已找到：' + found.code + ' ' + found.name;
+        hint.style.color = '#2e7d32';
+        return found;
+      } else {
+        nameInput.value = '';
+        if (code.trim()) {
+          hint.textContent = '查無此代碼，請確認或新增服務項目';
+          hint.style.color = '#c33';
+        } else {
+          hint.textContent = '輸入代碼後自動帶入名稱，或從下方點選';
+          hint.style.color = '';
+        }
+        return null;
+      }
+    }
+
+    document.getElementById('serviceCode').addEventListener('input', function() {
+      resolveServiceCode(this.value);
+    });
+
+    document.getElementById('addServiceBtn').addEventListener('click', function() {
+      var code = document.getElementById('newCode').value.trim();
+      var name = document.getElementById('newName').value.trim();
+      if (!code || !name) {
+        showToast('請填寫代碼與服務名稱');
+        return;
+      }
+      var list = getServices();
+      if (list.some(function(s) { return s.code === code; })) {
+        showToast('代碼已存在');
+        return;
+      }
+      list.push({ code: code, name: name });
+      saveServices(list);
+      document.getElementById('newCode').value = '';
+      document.getElementById('newName').value = '';
+      renderServiceTags();
+      showToast('已新增服務：' + code + ' ' + name);
+    });
+
+    // ========== 預約資料 ==========
+    var SEED_APPOINTMENTS = [{"id": "mxsxix8n0nvkk", "name": "王玉秋", "phone": "", "date": "2026-12-21", "time": "09:30", "serviceCode": "001", "serviceName": "一般美甲", "member": "是", "note": "", "createdAt": "2026-12-18T11:53:10.343Z", "barcodeCode": "JSN0NVKK", "emailRemindedAt": "2026-12-19T08:52:06.615Z"}, {"id": "mxsxji1je4h52", "name": "Jun", "phone": "", "date": "2026-12-22", "time": "09:30", "serviceCode": "001", "serviceName": "一般美甲", "member": "否", "note": "", "createdAt": "2026-12-18T11:53:37.303Z", "barcodeCode": "JSJE4H52"}, {"id": "mxsxk3z39gkhh", "name": "典典", "phone": "", "date": "2026-12-24", "time": "16:00", "serviceCode": "001", "serviceName": "一般美甲", "member": "否", "note": "", "createdAt": "2026-12-18T11:54:05.727Z", "barcodeCode": "JS39GKHH"}, {"id": "mxsybw60ed7l4", "barcodeCode": "JS0ED7L4", "name": "石邵均", "phone": "", "date": "2026-12-20", "time": "16:30", "serviceCode": "001", "serviceName": "一般美甲", "member": "否", "note": "", "createdAt": "2026-12-18T12:15:41.976Z"}];
+
+    function collectAnySavedAppointments() {
+      var merged = [];
+      var seen = {};
+      function addArr(arr) {
+        if (!Array.isArray(arr)) return;
+        arr.forEach(function(item) {
+          if (!item || (!item.name && !item.date)) return;
+          var key = item.id || ((item.name || '') + '|' + (item.date || '') + '|' + (item.time || ''));
+          if (!seen[key]) {
+            seen[key] = true;
+            if (!item.barcodeCode) item.barcodeCode = getShortCode(item);
+            merged.push(item);
+          }
+        });
+      }
+      try {
+        for (var i = 0; i < localStorage.length; i++) {
+          var k = localStorage.key(i);
+          if (!k) continue;
+          if (k === APPT_KEY || k.indexOf('appoint') !== -1 || k.indexOf('appt') !== -1 || k.indexOf('js_shop') !== -1) {
+            var raw = JSON.parse(localStorage.getItem(k));
+            if (Array.isArray(raw)) addArr(raw);
+            else if (raw && Array.isArray(raw.appointments)) addArr(raw.appointments);
+          }
+        }
+      } catch(e) {}
+      return merged;
+    }
+
+    function getAppointments() {
+      try {
+        var rawMain = localStorage.getItem(APPT_KEY);
+        var list = rawMain ? JSON.parse(rawMain) : null;
+        if (!Array.isArray(list)) {
+          var recovered = collectAnySavedAppointments();
+          if (recovered.length > 0) {
+            list = recovered;
+            saveAppointments(list);
+          } else if (SEED_APPOINTMENTS.length > 0) {
+            list = SEED_APPOINTMENTS.slice();
+            saveAppointments(list);
+          } else {
+            list = [];
+          }
+        }
+        var mutated = false;
+        list.forEach(function(item) {
+          if (!item.barcodeCode) {
+            item.barcodeCode = getShortCode(item);
+            mutated = true;
+          }
+        });
+        if (mutated) saveAppointments(list);
+        return list;
+      } catch(e) { return SEED_APPOINTMENTS.slice(); }
+    }
+
+    function saveAppointments(list) {
+      localStorage.setItem(APPT_KEY, JSON.stringify(list));
+      if (typeof getFirebaseConfig === 'function') {
+        var cfg = getFirebaseConfig();
+        if (cfg.apiKey && cfg.projectId && Array.isArray(list)) {
+          list.forEach(function(item) { pushAppointmentToCloud(item).catch(function(){}); });
+        }
+      }
+    }
+
+    function syncBatchUI(totalCount) {
+      var count = selectedIds.length;
+      document.getElementById('selectedBadge').textContent = '已選 ' + count + ' 筆';
+      document.getElementById('batchPrintBtn').disabled = count === 0;
+      document.getElementById('batchDeleteBtn').disabled = count === 0;
+
+      var selectAll = document.getElementById('selectAllAppts');
+      if (totalCount === 0 || count === 0) {
+        selectAll.checked = false;
+        selectAll.indeterminate = false;
+      } else if (count === totalCount) {
+        selectAll.checked = true;
+        selectAll.indeterminate = false;
+      } else {
+        selectAll.checked = false;
+        selectAll.indeterminate = true;
+      }
+    }
+
+    function renderList() {
+      var list = getAppointments();
+      var container = document.getElementById('appointmentList');
+      document.getElementById('countBadge').textContent = list.length + ' 筆';
+
+      var validIds = list.map(function(a) { return a.id; });
+      selectedIds = selectedIds.filter(function(id) { return validIds.indexOf(id) !== -1; });
+
+      if (list.length === 0) {
+        container.innerHTML = '<div class="empty-state"><p>目前還沒有預約紀錄</p></div>';
+        syncBatchUI(0);
+        return;
+      }
+
+      updateQuickStats(list);
+      renderRecentCodeChips(list);
+      if (onlyTodayFilter) {
+        var todayStr = getTodayYmd();
+        list = list.filter(function(a) { return a.date === todayStr; });
+      }
+      if (currentSearchQuery) {
+        list = list.filter(function(a) {
+          var hay = [a.name, a.phone, a.email, a.barcodeCode, getSeatCode(a), a.serviceCode, a.serviceName, a.note].join(' ').toLowerCase();
+          return hay.indexOf(currentSearchQuery) !== -1;
+        });
+      }
+      if (currentStatusFilter === 'cancelled') {
+        list = list.filter(function(a) { return !!a.cancelled; });
+      } else if (currentStatusFilter === 'arrived') {
+        list = list.filter(function(a) { return !a.cancelled && !!a.arrived; });
+      } else if (currentStatusFilter === 'active') {
+        list = list.filter(function(a) { return !a.cancelled && !a.arrived; });
+      } else if (currentStatusFilter === 'seat_Si01') {
+        list = list.filter(function(a) { return getSeatCode(a) === 'SI01'; });
+      }
+      list.sort(function(a, b) {
+        return (b.date + b.time).localeCompare(a.date + a.time);
+      });
+
+      container.innerHTML = list.map(function(item) {
+        var isSelected = selectedIds.indexOf(item.id) !== -1;
+        var isHighlighted = highlightedId === item.id;
+        var memberClass = item.member === '是' ? 'member-yes' : 'member-no';
+        var memberText = item.member === '是' ? '會員' : '非會員';
+        var code = getShortCode(item);
+        var noteHtml = item.note
+          ? '<div class="appt-note">' + escapeHtml(item.note) + '</div>'
+          : '';
+        return '<div class="appointment-item' +
+          (isSelected ? ' selected' : '') +
+          (isHighlighted ? ' highlight' : '') +
+          (item.cancelled ? ' is-cancelled' : '') +
+          '" id="appt-' + item.id + '">' +
+          '<div class="appt-top">' +
+            '<div class="appt-title-wrap">' +
+              '<input type="checkbox" class="appt-checkbox" data-select="' + item.id + '"' + (isSelected ? ' checked' : '') + ' aria-label="選取預約" />' +
+              '<div class="appt-name">' + escapeHtml(item.name) +
+                '<span class="member-badge ' + memberClass + '">' + memberText + '</span>' +
+                '<span class="seat-pill">SEAT ' + escapeHtml(getSeatCode(item)) + '</span>' +
+                '<span class="email-status-badge">' + escapeHtml(item.paymentStatus || '未收') + '</span>' +
+                (item.cancelled ? '<span class="cancelled-badge">已取消 ' + escapeHtml(item.cancelledAtLabel || '') + '</span>' : '') +
+                (item.arrived ? '<span class="arrived-badge">已到 ' + escapeHtml(item.arrivedAtLabel || '') + '</span>' : '') +
+                (item.emailRemindedAt ? '<span class="email-status-badge">已寄 Email</span>' : '') +
+                
+                '<span class="appt-code-tag">QR ' + escapeHtml(code) + '</span></div>' +
+            '</div>' +
+            '<span class="appt-service">' + escapeHtml(item.serviceCode) + ' ' + escapeHtml(item.serviceName) + '</span>' +
+          '</div>' +
+          '<div class="appt-meta">' +
+            '<span>📅 ' + item.date + '</span>' +
+            '<span>🕐 ' + item.time + '</span>' +
+            (item.phone ? '<span>📞 ' + escapeHtml(item.phone) + '</span>' : '') +
+            (item.email ? '<span>✉️ ' + escapeHtml(item.email) + '</span>' : '') +
+          '</div>' +
+          noteHtml +
+          '<div class="appt-barcode-preview">' +
+            buildQrSvg(code) +
+            '<span class="appt-barcode-label">' + escapeHtml(code) + '</span>' +
+          '</div>' +
+          '<div class="appt-actions">' +
+            '<button type="button" class="btn-arrive' + (item.arrived ? ' is-arrived' : '') + '" data-arrive="' + item.id + '">' +
+              (item.arrived ? '預約人已到（重印）' : '預約人已到') +
+            '</button>' +
+            '<button type="button" class="btn-email" data-email="' + item.id + '">美甲師 Email 提醒</button>' +
+            
+            '<button type="button" class="btn-edit" data-edit="' + item.id + '">編輯</button>' +
+            '<button type="button" class="btn-cancel-appt' + (item.cancelled ? ' is-cancelled' : '') + '" data-cancel-appt="' + item.id + '">' +
+              (item.cancelled ? '已取消（重印取消單）' : '取消預約') +
+            '</button>' +
+            '<button type="button" class="btn-print" data-print="' + item.id + '">🖨️ 列印</button>' +
+            '<button type="button" class="btn-danger" data-del="' + item.id + '">刪除</button>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+
+      container.querySelectorAll('.appt-checkbox').forEach(function(cb) {
+        cb.addEventListener('change', function() {
+          var id = cb.getAttribute('data-select');
+          var idx = selectedIds.indexOf(id);
+          if (cb.checked && idx === -1) selectedIds.push(id);
+          if (!cb.checked && idx !== -1) selectedIds.splice(idx, 1);
+          var card = cb.closest('.appointment-item');
+          if (card) card.classList.toggle('selected', cb.checked);
+          syncBatchUI(list.length);
+        });
+      });
+
+      container.querySelectorAll('[data-arrive]').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          openArriveModal(btn.getAttribute('data-arrive'));
+        });
+      });
+      container.querySelectorAll('[data-email]').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          sendEmailReminder(btn.getAttribute('data-email'));
+        });
+      });
+      container.querySelectorAll('[data-edit]').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          openEditModal(btn.getAttribute('data-edit'));
+        });
+      });
+      container.querySelectorAll('[data-cancel-appt]').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          openCancelModal(btn.getAttribute('data-cancel-appt'));
+        });
+      });
+      container.querySelectorAll('[data-print]').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          printAppointments([btn.getAttribute('data-print')]);
+        });
+      });
+      container.querySelectorAll('[data-del]').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          deleteAppointment(btn.getAttribute('data-del'));
+        });
+      });
+
+      syncBatchUI(list.length);
+    }
+
+    document.getElementById('selectAllAppts').addEventListener('change', function() {
+      var list = getAppointments();
+      if (this.checked) {
+        selectedIds = list.map(function(a) { return a.id; });
+      } else {
+        selectedIds = [];
+      }
+      renderList();
+    });
+
+    document.getElementById('clearSelectionBtn').addEventListener('click', function() {
+      selectedIds = [];
+      renderList();
+    });
+
+    document.getElementById('batchPrintBtn').addEventListener('click', function() {
+      if (selectedIds.length === 0) {
+        showToast('請先勾選要列印的預約');
+        return;
+      }
+      printAppointments(selectedIds.slice());
+    });
+
+    document.getElementById('batchDeleteBtn').addEventListener('click', function() {
+      if (selectedIds.length === 0) return;
+      if (!confirm('確定要刪除已選取的 ' + selectedIds.length + ' 筆預約嗎？')) return;
+      var list = getAppointments().filter(function(item) {
+        return selectedIds.indexOf(item.id) === -1;
+      });
+      saveAppointments(list);
+      selectedIds = [];
+      renderList();
+      showToast('已刪除選取的預約');
+    });
+
+    function deleteAppointment(id) {
+      if (!confirm('確定要刪除這筆預約嗎？')) return;
+      var list = getAppointments().filter(function(item) { return item.id !== id; });
+      saveAppointments(list);
+      selectedIds = selectedIds.filter(function(x) { return x !== id; });
+      if (highlightedId === id) highlightedId = null;
+      renderList();
+      showToast('已刪除預約');
+    }
+
+    // ========== 條碼掃描查詢 ==========
+    function normalizeScanCode(rawCode) {
+      var s = String(rawCode || '').trim().toUpperCase();
+      // 去掉前後常見的 Code 39 星號與空白/破折號
+      s = s.replace(/^\*+|\*+$/g, '').replace(/[\s\-_]+/g, '');
+      // 有些條碼槍會把末尾或開頭多帶的校驗字元/前綴送出，先做標準化
+      return s;
+    }
+
+    function findAppointmentByCode(rawCode) {
+      var q = normalizeScanCode(rawCode);
+      if (!q) return null;
+      var list = getAppointments();
+      var qNoJs = q.replace(/^JS/, '');
+
+      // 1. 精準比對條碼或去 JS 前綴
+      var exact = list.find(function(item) {
+        var code = normalizeScanCode(getShortCode(item));
+        var codeNoJs = code.replace(/^JS/, '');
+        var idUpper = normalizeScanCode(item.id);
+        return code === q ||
+          (qNoJs && codeNoJs === qNoJs) ||
+          idUpper === q ||
+          (qNoJs && idUpper.endsWith(qNoJs));
+      });
+      if (exact) return exact;
+
+      // 2. 容錯比對：若掃碼槍多帶 1 碼或少 1 碼（例如 JSGJPLE vs JSGJPL）
+      return list.find(function(item) {
+        var code = normalizeScanCode(getShortCode(item));
+        var codeNoJs = code.replace(/^JS/, '');
+        if (!code || !codeNoJs) return false;
+        return code.indexOf(q) === 0 ||
+          q.indexOf(code) === 0 ||
+          (qNoJs.length >= 4 && (codeNoJs.indexOf(qNoJs) !== -1 || qNoJs.indexOf(codeNoJs) !== -1));
+      }) || null;
+    }
+
+    function handleScanLookup(rawCode) {
+      var statusEl = document.getElementById('scanStatus');
+      var trimmed = String(rawCode || '').trim();
+      if (!trimmed) {
+        statusEl.textContent = '請輸入或掃描預約條碼編號。';
+        statusEl.className = 'scan-status error';
+        return;
+      }
+
+      var found = findAppointmentByCode(trimmed);
+      if (!found) {
+        renderScanResultCard(null);
+        var allCodes = getAppointments().map(function(a) { return getShortCode(a); });
+        var sampleText = allCodes.length ? '（目前紀錄：' + allCodes.slice(0, 6).join(', ') + '）' : '（目前沒有任何預約紀錄）';
+        statusEl.textContent = '查無此條碼對應的預約單：' + trimmed + sampleText;
+        statusEl.className = 'scan-status error';
+        showToast('查無此預約單');
+        return;
+      }
+
+      switchTab('scan');
+      playScanBeep();
+      highlightedId = found.id;
+      if (selectedIds.indexOf(found.id) === -1) selectedIds.push(found.id);
+      renderList();
+      renderScanResultCard(found);
+
+      var code = getShortCode(found);
+      statusEl.textContent = '✓ 已直接帶出預約單：' + found.name + '（' + found.date + ' ' + found.time + '｜QR ' + code + '）';
+      statusEl.className = 'scan-status found';
+      showToast('已帶出 ' + found.name + ' 的預約單');
+    }
+
+    var scanInput = document.getElementById('scanInput');
+    scanInput.addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        handleScanLookup(this.value);
+        this.select();
+      }
+    });
+    document.getElementById('scanSearchBtn').addEventListener('click', function() {
+      handleScanLookup(scanInput.value);
+    });
+
+    // 相機掃碼（支援 BarcodeDetector 的瀏覽器）
+    var cameraStream = null;
+    var cameraTimer = null;
+
+
+    var lastScannedCodeCooldown = { val: '', ts: 0 };
+    function decodeFrameWithFallback(video, detector, canvas) {
+      if (video.readyState < 2) return Promise.resolve('');
+      var p = detector
+        ? detector.detect(video).then(function(barcodes) {
+            if (barcodes && barcodes.length > 0) return (barcodes[0].rawValue || '').trim();
+            return '';
+          }).catch(function() { return ''; })
+        : Promise.resolve('');
+      return p.then(function(val) {
+        if (val) return val;
+        if (typeof window.jsQR === 'function') {
+          try {
+            var w = video.videoWidth || 640;
+            var h = video.videoHeight || 480;
+            if (!w || !h) return '';
+            canvas.width = Math.min(w, 640);
+            canvas.height = Math.round(canvas.width * (h / w));
+            var ctx = canvas.getContext('2d', { willReadFrequently: true });
+            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+            var img = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            var qr = window.jsQR(img.data, img.width, img.height, { inversionAttempts: 'attemptBoth' });
+            if (qr && qr.data) return String(qr.data).trim();
+          } catch (e) {}
+        }
+        return '';
+      });
+    }
+    function shouldAcceptScanCode(val) {
+      var now = Date.now();
+      if (lastScannedCodeCooldown.val === val && (now - lastScannedCodeCooldown.ts) < 1800) return false;
+      lastScannedCodeCooldown = { val: val, ts: now };
+      return true;
+    }
+
+    function stopCameraScanner() {
+      if (cameraTimer) {
+        clearInterval(cameraTimer);
+        cameraTimer = null;
+      }
+      if (cameraStream) {
+        cameraStream.getTracks().forEach(function(t) { t.stop(); });
+        cameraStream = null;
+      }
+      document.getElementById('cameraBox').classList.remove('show');
+    }
+
+    document.getElementById('stopCameraBtn').addEventListener('click', stopCameraScanner);
+
+    document.getElementById('toggleCameraBtn').addEventListener('click', function() {
+      var cameraBox = document.getElementById('cameraBox');
+      if (cameraBox.classList.contains('show')) {
+        stopCameraScanner();
+        return;
+      }
+      var hint = document.getElementById('cameraHint');
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showToast('此裝置不支援相機掃碼，請使用條碼槍或手動輸入');
+        return;
+      }
+      cameraBox.classList.add('show');
+      hint.textContent = '正在開啟相機…';
+
+      navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } })
+        .then(function(stream) {
+          cameraStream = stream;
+          var video = document.getElementById('cameraVideo');
+          video.srcObject = stream;
+          video.play();
+
+          var hasNativeDetector = ('BarcodeDetector' in window);
+          hint.textContent = hasNativeDetector ? '請將 QR Code 對準鏡頭…' : '使用 jsQR 備援辨識中，請對準 QR Code…';
+
+          hint.textContent = '請將預約單 QR Code 對準鏡頭…';
+          var getDet = !hasNativeDetector ? Promise.resolve(null) : (typeof BarcodeDetector.getSupportedFormats === 'function')
+            ? BarcodeDetector.getSupportedFormats().then(function(fmts) {
+                var want = ['qr_code', 'code_128', 'code_39'];
+                var usable = want.filter(function(f) { return fmts.indexOf(f) !== -1; });
+                return new BarcodeDetector(usable.length ? { formats: usable } : undefined);
+              }).catch(function() { return new BarcodeDetector(); })
+            : Promise.resolve(new BarcodeDetector());
+
+          getDet.then(function(detector) {
+          cameraTimer = setInterval(function() {
+            if (video.readyState < 2) return;
+            decodeFrameWithFallback(video, detector, scanCanvas).then(function(val) {
+              if (val && shouldAcceptScanCode(val)) {
+                scanInput.value = val;
+                stopCameraScanner();
+                handleScanLookup(val);
+              }
+            });
+          }, 350);
+          }).catch(function() { hint.textContent = '相機條碼辨識初始化失敗，請改用條碼槍。'; });
+        })
+        .catch(function() {
+          hint.textContent = '無法存取相機，請確認權限或改用條碼槍。';
+        });
+    });
+
+    // ========== 編輯預約資料（時間、日期、服務、備註等） ==========
+    var editTargetId = null;
+
+    function openEditModal(id) {
+      var item = getAppointments().find(function(a) { return a.id === id; });
+      if (!item) return;
+      editTargetId = id;
+      var code = getShortCode(item);
+      document.getElementById('editModalDesc').textContent =
+        '預約編號：' + code + '（修改後會保留原本的 QR Code 與報到狀態）。';
+      document.getElementById('editName').value = item.name || '';
+      document.getElementById('editPhone').value = item.phone || '';
+      document.getElementById('editDate').value = item.date || '';
+      document.getElementById('editTime').value = item.time || '';
+      document.getElementById('editMember').value = item.member === '是' ? '是' : '否';
+      document.getElementById('editEmail').value = item.email || '';
+      document.getElementById('editRemindStatus').value = item.emailRemindedAt
+        ? ('已寄給美甲師：' + item.emailRemindedAt.slice(0, 16).replace('T', ' '))
+        : '尚未發送';
+      document.getElementById('editNote').value = item.note || '';
+
+      var sel = document.getElementById('editService');
+      var services = getServices();
+      var hasCurrent = services.some(function(s) { return s.code === item.serviceCode; });
+      sel.innerHTML = services.map(function(s) {
+        return '<option value="' + escapeHtml(s.code) + '"' + (s.code === item.serviceCode ? ' selected' : '') + '>' +
+          escapeHtml(s.code + ' ' + s.name) + '</option>';
+      }).join('');
+      if (!hasCurrent && item.serviceCode) {
+        sel.innerHTML = '<option value="' + escapeHtml(item.serviceCode) + '" selected>' +
+          escapeHtml(item.serviceCode + ' ' + (item.serviceName || '')) + '</option>' + sel.innerHTML;
+      }
+
+      var ns = item.nailStatus || {};
+      document.getElementById('editNailGeneral').checked = !!ns.general;
+      document.getElementById('editNailRemoval').checked = !!ns.removal;
+      document.getElementById('editNailOtherCheck').checked = !!ns.otherChecked;
+      document.getElementById('editNailOther').value = ns.otherText || '';
+      document.getElementById('editPaymentStatus').value = item.paymentStatus || '未收';
+      renderSeatSelects();
+      document.getElementById('editSeatCode').value = getSeatCode(item);
+            document.getElementById('editModal').classList.add('show');
+    }
+
+    function closeEditModal() {
+      editTargetId = null;
+      document.getElementById('editModal').classList.remove('show');
+    }
+
+    document.getElementById('editCancelBtn').addEventListener('click', closeEditModal);
+    document.getElementById('editSaveBtn').addEventListener('click', function() {
+      if (!editTargetId) return;
+      var name = document.getElementById('editName').value.trim();
+      var phone = document.getElementById('editPhone').value.trim();
+      var date = document.getElementById('editDate').value;
+      var time = document.getElementById('editTime').value;
+      var serviceCode = document.getElementById('editService').value;
+      var member = document.getElementById('editMember').value;
+      var email = document.getElementById('editEmail').value.trim();
+      var note = document.getElementById('editNote').value.trim();
+
+      if (!name || !date || !time || !serviceCode) {
+        showToast('請填寫姓名、日期、時間與服務項目');
+        return;
+      }
+
+      var list = getAppointments();
+      var item = list.find(function(a) { return a.id === editTargetId; });
+      if (!item) { closeEditModal(); return; }
+
+      var foundService = getServices().find(function(s) { return s.code === serviceCode; });
+      item.name = name;
+      item.phone = phone;
+      item.date = date;
+      item.time = time;
+      item.serviceCode = serviceCode;
+      item.serviceName = foundService ? foundService.name : (item.serviceName || '');
+      item.member = member;
+      item.email = email;
+      item.note = note;
+      item.nailStatus = {
+        general: document.getElementById('editNailGeneral').checked,
+        removal: document.getElementById('editNailRemoval').checked,
+        otherChecked: document.getElementById('editNailOtherCheck').checked || !!document.getElementById('editNailOther').value.trim(),
+        otherText: document.getElementById('editNailOther').value.trim()
+      };
+      item.paymentStatus = document.getElementById('editPaymentStatus').value || '未收';
+      item.seatCode = (document.getElementById('editSeatCode').value || DEFAULT_SEAT).toUpperCase();
+            item.updatedAt = new Date().toISOString();
+
+      saveAppointments(list);
+      highlightedId = item.id;
+      renderList();
+      closeEditModal();
+      showToast('已更新 ' + item.name + ' 的預約資料');
+    });
+
+    // ========== 預約人已到：需先掃描 QR Code 驗證再列印已到單 ==========
+    var arriveTargetId = null;
+    var arriveCamStream = null;
+    var arriveCamTimer = null;
+
+    function stopArriveCam() {
+      if (arriveCamTimer) { clearInterval(arriveCamTimer); arriveCamTimer = null; }
+      if (arriveCamStream) {
+        arriveCamStream.getTracks().forEach(function(t) { t.stop(); });
+        arriveCamStream = null;
+      }
+      var v = document.getElementById('arriveCamVideo');
+      if (v) v.classList.remove('show');
+    }
+
+    function closeArriveModal() {
+      stopArriveCam();
+      arriveTargetId = null;
+      document.getElementById('arriveModal').classList.remove('show');
+    }
+
+    function openArriveModal(id) {
+      var item = getAppointments().find(function(a) { return a.id === id; });
+      if (!item) return;
+      arriveTargetId = id;
+      var code = getShortCode(item);
+      document.getElementById('arriveModalDesc').textContent =
+        '預約人：' + item.name + '（預期 QR 編號：' + code + '）。請先掃描該預約單的 QR Code，驗證通過後才會列印「預約已到單」。';
+      var input = document.getElementById('arriveScanInput');
+      input.value = '';
+      var status = document.getElementById('arriveModalStatus');
+      status.textContent = '';
+      status.className = 'arrive-modal-status';
+      document.getElementById('arriveModal').classList.add('show');
+      setTimeout(function() { input.focus(); }, 80);
+    }
+
+    function formatNowTime() {
+      var now = new Date();
+      return now.getFullYear() + '/' +
+        String(now.getMonth()+1).padStart(2,'0') + '/' +
+        String(now.getDate()).padStart(2,'0') + ' ' +
+        String(now.getHours()).padStart(2,'0') + ':' +
+        String(now.getMinutes()).padStart(2,'0');
+    }
+
+    function formatNowShort() {
+      var now = new Date();
+      return String(now.getHours()).padStart(2,'0') + ':' +
+        String(now.getMinutes()).padStart(2,'0');
+    }
+
+    function verifyAndPrintArrived(rawCode) {
+      var status = document.getElementById('arriveModalStatus');
+      if (!arriveTargetId) return;
+      var list = getAppointments();
+      var item = list.find(function(a) { return a.id === arriveTargetId; });
+      if (!item) { closeArriveModal(); return; }
+
+      var scanned = normalizeScanCode(rawCode);
+      var expected = normalizeScanCode(getShortCode(item));
+      var scannedNoJs = scanned.replace(/^JS/, '');
+      var expectedNoJs = expected.replace(/^JS/, '');
+
+      if (!scanned) {
+        status.textContent = '請先掃描 QR Code 或輸入預約編號。';
+        status.className = 'arrive-modal-status error';
+        return;
+      }
+
+      var matched = (scanned === expected) ||
+        (scannedNoJs && scannedNoJs === expectedNoJs) ||
+        (scannedNoJs.length >= 4 && (expectedNoJs.indexOf(scannedNoJs) !== -1 || scannedNoJs.indexOf(expectedNoJs) !== -1));
+
+      if (!matched) {
+        status.textContent = 'QR Code 不符（掃到：' + rawCode + '，預期：' + getShortCode(item) + '），請確認是否拿錯預約單。';
+        status.className = 'arrive-modal-status error';
+        return;
+      }
+
+      var arrivedTime = formatNowTime();
+      item.arrived = true;
+      item.arrivedAt = new Date().toISOString();
+      item.arrivedAtLabel = formatNowShort();
+      saveAppointments(list);
+      highlightedId = item.id;
+      renderList();
+
+      closeArriveModal();
+      showToast('報到成功！正在列印 ' + item.name + ' 的預約已到單');
+      printArrivedReceipt(item, arrivedTime);
+    }
+
+    function printArrivedReceipt(item, arrivedTime) {
+      var code = getShortCode(item);
+      var html = '<div class="receipt receipt-arrived">' +
+        '<div class="receipt-arrived-banner">' +
+          '<div class="receipt-shop">J\'s Shop</div>' +
+          '<div class="arrived-title">✅ 已報到確認單</div>' +
+        '</div>' +
+        '<div class="receipt-arrived-timebox">' +
+          '⏰ 報到時間：' + escapeHtml(arrivedTime) +
+          '<div><span class="receipt-arrived-badge">現場已核銷 QR Code</span></div>' +
+        '</div>' +
+        '<div class="receipt-row"><span class="receipt-label">姓　　名</span><span class="receipt-value" style="font-size:12.5px;font-weight:700;">' + escapeHtml(item.name) + '（' + escapeHtml(item.member === '是' ? '會員' : '非會員') + '）</span></div>' +
+        '<div class="receipt-row"><span class="receipt-label">預約時段</span><span class="receipt-value" style="font-weight:700;">' + escapeHtml(item.date) + ' ' + escapeHtml(item.time) + '</span></div>' +
+        '<div class="receipt-row"><span class="receipt-label">服務項目</span><span class="receipt-value">' + escapeHtml(item.serviceCode) + ' ' + escapeHtml(item.serviceName) + '</span></div>' +
+        '<div class="receipt-row"><span class="receipt-label">電　　話</span><span class="receipt-value">' + (item.phone ? escapeHtml(item.phone) : '—') + '</span></div>' +
+        '<div class="receipt-row"><span class="receipt-label">預約編號</span><span class="receipt-value" style="font-family:monospace;">' + escapeHtml(code) + '</span></div>' +
+        (item.note ? '<div class="receipt-divider"></div><div class="receipt-row"><span class="receipt-label">備　　註</span></div><div class="receipt-note">' + escapeHtml(item.note) + '</div>' : '') +
+        '<div class="receipt-divider"></div>' +
+        '<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:4px;">' +
+          '<div style="font-size:9.5px;line-height:1.45;">此單為現場報到存聯<br>與一般預約單不同<br>請稍候，馬上為您服務</div>' +
+          '<div style="flex-shrink:0;text-align:center;">' +
+            buildQrSvg(code, 54) +
+          '</div>' +
+        '</div>' +
+      '</div>';
+
+      var printArea = document.getElementById('printArea');
+      printArea.innerHTML = html;
+      applyPrintPaperWidth(getSelectedPaperWidth(paperWidth));
+      function cleanup() {
+        printArea.innerHTML = '';
+        clearPrintPaperWidth();
+        window.removeEventListener('afterprint', cleanup);
+      }
+      window.addEventListener('afterprint', cleanup);
+      window.print();
+    }
+
+    document.getElementById('arriveCloseBtn').addEventListener('click', closeArriveModal);
+    document.getElementById('arriveVerifyBtn').addEventListener('click', function() {
+      verifyAndPrintArrived(document.getElementById('arriveScanInput').value);
+    });
+    document.getElementById('arriveScanInput').addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        verifyAndPrintArrived(this.value);
+      }
+    });
+    document.getElementById('arriveCamBtn').addEventListener('click', function() {
+      var video = document.getElementById('arriveCamVideo');
+      var status = document.getElementById('arriveModalStatus');
+      if (arriveCamStream) {
+        stopArriveCam();
+        this.textContent = '開啟相機掃碼';
+        return;
+      }
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        status.textContent = '此裝置不支援相機掃碼，請使用 2D 掃碼槍或手動輸入。';
+        status.className = 'arrive-modal-status error';
+        return;
+      }
+      var btn = this;
+      navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } })
+        .then(function(stream) {
+          arriveCamStream = stream;
+          video.srcObject = stream;
+          video.play();
+          video.classList.add('show');
+          btn.textContent = '關閉相機';
+
+          if (!('BarcodeDetector' in window)) {
+            status.textContent = '瀏覽器不支援內建掃碼，請改用掃碼槍或手動輸入編號。';
+            status.className = 'arrive-modal-status error';
+            return;
+          }
+          status.textContent = '請將 QR Code 對準鏡頭…';
+          status.className = 'arrive-modal-status ok';
+          var getDet = !hasNativeDetector ? Promise.resolve(null) : (typeof BarcodeDetector.getSupportedFormats === 'function')
+            ? BarcodeDetector.getSupportedFormats().then(function(fmts) {
+                var want = ['qr_code', 'code_128', 'code_39'];
+                var usable = want.filter(function(f) { return fmts.indexOf(f) !== -1; });
+                return new BarcodeDetector(usable.length ? { formats: usable } : undefined);
+              }).catch(function() { return new BarcodeDetector(); })
+            : Promise.resolve(new BarcodeDetector());
+
+          getDet.then(function(detector) {
+            arriveCamTimer = setInterval(function() {
+              if (video.readyState < 2) return;
+              detector.detect(video).then(function(barcodes) {
+                if (barcodes && barcodes.length > 0) {
+                  var val = (barcodes[0].rawValue || '').trim();
+                  if (val) {
+                    document.getElementById('arriveScanInput').value = val;
+                    verifyAndPrintArrived(val);
+                  }
+                }
+              }).catch(function() {});
+            }, 350);
+          });
+        })
+        .catch(function() {
+          status.textContent = '無法存取相機，請確認權限。';
+          status.className = 'arrive-modal-status error';
+        });
+    });
+
+    // ========== 取消預約：自訂提示視窗 → 確認後劃掉並印出「取消」單 ==========
+    var cancelTargetId = null;
+
+    function openCancelModal(id) {
+      var item = getAppointments().find(function(a) { return a.id === id; });
+      if (!item) return;
+      cancelTargetId = id;
+      var code = getShortCode(item);
+      document.getElementById('cancelModalDesc').textContent = item.cancelled
+        ? ('此筆預約（' + item.name + '｜' + item.date + ' ' + item.time + '｜' + code + '）已取消，是否重新列印 「取消單」？')
+        : ('確定要取消 ' + item.name + ' 的預約（' + item.date + ' ' + item.time + '｜' + item.serviceCode + ' ' + item.serviceName + '）嗎？確認後紀錄將直接劃掉並立即列印「取消單」。');
+      document.getElementById('cancelReasonInput').value = item.cancelReason || '';
+      document.getElementById('cancelModalConfirmBtn').textContent = item.cancelled ? '重印取消單' : '確認取消並列印';
+      document.getElementById('cancelModal').classList.add('show');
+    }
+
+    function closeCancelModal() {
+      cancelTargetId = null;
+      document.getElementById('cancelModal').classList.remove('show');
+    }
+
+    function printCancelledReceipt(item, cancelledTime) {
+      var code = getShortCode(item);
+      var reasonRow = item.cancelReason
+        ? '<div class="receipt-row"><span class="receipt-label">取消原因</span><span class="receipt-value" style="font-weight:700;">' + escapeHtml(item.cancelReason) + '</span></div>'
+        : '';
+      var html = '<div class="receipt receipt-cancelled">' +
+        '<div class="receipt-cancelled-banner">' +
+          '<div class="cancel-big-title">取消</div>' +
+          '<div class="receipt-shop-sub">J\'s Shop 美甲預約取消單</div>' +
+        '</div>' +
+        '<div class="receipt-cancelled-timebox">' +
+          '⏰ 取消時間：' + escapeHtml(cancelledTime) +
+        '</div>' +
+        '<div class="receipt-row"><span class="receipt-label">預約編號</span><span class="receipt-value receipt-strike" style="font-family:monospace;">' + escapeHtml(code) + '</span></div>' +
+        '<div class="receipt-row"><span class="receipt-label">姓　　名</span><span class="receipt-value receipt-strike" style="font-size:12px;font-weight:700;">' + escapeHtml(item.name) + '（' + escapeHtml(item.member === '是' ? '會員' : '非會員') + '）</span></div>' +
+        '<div class="receipt-row"><span class="receipt-label">原定日期</span><span class="receipt-value receipt-strike">' + escapeHtml(item.date) + '</span></div>' +
+        '<div class="receipt-row"><span class="receipt-label">原定時間</span><span class="receipt-value receipt-strike">' + escapeHtml(item.time) + '</span></div>' +
+        '<div class="receipt-row"><span class="receipt-label">服務項目</span><span class="receipt-value receipt-strike">' + escapeHtml(item.serviceCode) + ' ' + escapeHtml(item.serviceName) + '</span></div>' +
+        '<div class="receipt-row"><span class="receipt-label">電　　話</span><span class="receipt-value">' + (item.phone ? escapeHtml(item.phone) : '—') + '</span></div>' +
+        reasonRow +
+        (item.note ? '<div class="receipt-divider"></div><div class="receipt-row"><span class="receipt-label">原備註</span></div><div class="receipt-note receipt-strike">' + escapeHtml(item.note) + '</div>' : '') +
+        '<div class="receipt-divider"></div>' +
+        '<div class="receipt-footer" style="border-top:none;margin-top:2px;padding-top:2px;font-weight:700;">此預約已作廢，僅供店家存查</div>' +
+      '</div>';
+
+      var printArea = document.getElementById('printArea');
+      printArea.innerHTML = html;
+      applyPrintPaperWidth(getSelectedPaperWidth(paperWidth));
+      function cleanup() {
+        printArea.innerHTML = '';
+        clearPrintPaperWidth();
+        window.removeEventListener('afterprint', cleanup);
+      }
+      window.addEventListener('afterprint', cleanup);
+      window.print();
+    }
+
+    document.getElementById('cancelModalCloseBtn').addEventListener('click', closeCancelModal);
+    document.getElementById('cancelModalConfirmBtn').addEventListener('click', function() {
+      if (!cancelTargetId) return;
+      var list = getAppointments();
+      var item = list.find(function(a) { return a.id === cancelTargetId; });
+      if (!item) { closeCancelModal(); return; }
+
+      var reason = document.getElementById('cancelReasonInput').value.trim();
+      var cancelledTime = item.cancelled && item.cancelledAtTime ? item.cancelledAtTime : formatNowTime();
+      item.cancelled = true;
+      item.cancelReason = reason;
+      item.cancelledAt = item.cancelledAt || new Date().toISOString();
+      item.cancelledAtTime = cancelledTime;
+      item.cancelledAtLabel = item.cancelledAtLabel || formatNowShort();
+
+      saveAppointments(list);
+      highlightedId = item.id;
+      renderList();
+      closeCancelModal();
+      showToast('已取消 ' + item.name + ' 的預約，正在列印取消單');
+      printCancelledReceipt(item, cancelledTime);
+    });
+
+    // ========== 58mm 列印（單筆 & 批次，含預約條碼） ==========
+    function buildNailCheckBlock(item) {
+      var ns = item.nailStatus || {};
+      var gMark = ns.general ? '■' : '□';
+      var rMark = ns.removal ? '■' : '□';
+      var oMark = (ns.otherChecked || ns.otherText) ? '■' : '□';
+      var otherLine = ns.otherText ? escapeHtml(ns.otherText) : '___________';
+      return '<div class="receipt-check-block">' +
+        '<div class="receipt-check-title">✋ 指甲狀態勾選</div>' +
+        '<div class="receipt-check-line">' +
+          '<span>' + gMark + ' 一般</span>' +
+          '<span>' + rMark + ' 原甲卸除</span>' +
+          '<span>' + oMark + ' 其他 <span class="receipt-check-other">' + otherLine + '</span></span>' +
+        '</div>' +
+      '</div>';
+    }
+
+    function getEffectivePaymentStatus(item) {
+      var sel = document.getElementById('globalPayFilter');
+      if (sel && sel.value && sel.value !== 'keep') return sel.value;
+      return item.paymentStatus || '未收';
+    }
+
+    function buildReceiptHtml(item, printTime, includeBreak, copyLabel) {
+      var code = getShortCode(item);
+      var memberText = item.member === '是' ? 'VIP 會員' : '一般客人';
+      var payStatus = getEffectivePaymentStatus(item);
+      var labelText = copyLabel || '客人收執';
+      var isArtist = (labelText === '美甲師存聯');
+      var noteBlock = item.note
+        ? '<div class="receipt-note-box"><strong>📝 備註：</strong>' + escapeHtml(item.note) + '</div>'
+        : '';
+
+      var breakHtml = includeBreak ? '<div class="receipt-page-break"></div>' : '';
+
+      if (isArtist) {
+        var ns = item.nailStatus || {};
+        var alerts = [];
+        if (ns.removal) alerts.push('需預留卸甲時間');
+        if (ns.otherChecked || ns.otherText) alerts.push('特殊狀況：' + (ns.otherText || '其他'));
+        if (payStatus === '未收') alerts.push('現場收款／確認尾款');
+        else if (payStatus === '已付訂金') alerts.push('已付訂金，留意尾款');
+        else alerts.push('已結清');
+        if (item.member === '是') alerts.push('VIP 會員留意偏好');
+
+        return '<div class="receipt receipt-artist">' +
+          '<div class="receipt-inner">' +
+            '<div class="receipt-artist-banner">' +
+              '<div class="r-art-tag">美甲師存聯 · 備忘提醒</div>' +
+              '<div class="r-art-title">⏰ 預約提醒單</div>' +
+            '</div>' +
+            '<div class="receipt-time-highlight">' +
+              '<span>' + escapeHtml(item.date) + '</span>' +
+              '<span class="r-time-pill">' + escapeHtml(item.time) + '</span>' +
+            '</div>' +
+            '<table class="receipt-table">' +
+              '<tr><td class="r-lbl">👤 貴賓</td><td class="r-val">' + escapeHtml(item.name) + ' · ' + escapeHtml(memberText) + '</td></tr>' +
+              '<tr><td class="r-lbl">💅 項目</td><td class="r-val">' + escapeHtml(item.serviceCode) + ' ' + escapeHtml(item.serviceName) + '</td></tr>' +
+              '<tr><td class="r-lbl">💰 付款</td><td class="r-val"><span class="receipt-pay-pill">' + escapeHtml(payStatus) + '</span></td></tr>' +
+              '<tr><td class="r-lbl">📞 電話</td><td class="r-val">' + (item.phone ? escapeHtml(item.phone) : '—') + '</td></tr>' +
+              '<tr><td class="r-lbl">🪑 座位</td><td class="r-val"><span class="receipt-seat-pill">' + escapeHtml(getSeatCode(item)) + '</span></td></tr>' +
+              '<tr><td class="r-lbl">🔖 單號</td><td class="r-val" style="font-family:monospace;">' + escapeHtml(code) + '</td></tr>' +
+            '</table>' +
+            '<div class="receipt-artist-memo">' +
+              '<strong>📌 前置提醒</strong>' +
+              '• ' + alerts.map(escapeHtml).join('<br>• ') +
+            '</div>' +
+            buildNailCheckBlock(item) +
+            noteBlock +
+            '<div class="receipt-qr-box">' +
+              buildQrSvg(code) +
+              '<div class="receipt-qr-code">' + escapeHtml(code) + '</div>' +
+            '</div>' +
+            '<div class="receipt-footer-clean">' +
+              '🖨️ 列印：' + escapeHtml(printTime) + '<br>' +
+              '請提前備料／消毒桌面與確認報到' +
+            '</div>' +
+          '</div>' +
+        '</div>' + breakHtml;
+      }
+
+      return '<div class="receipt">' +
+        '<div class="receipt-inner">' +
+          '<div class="receipt-header">' +
+            '<div class="receipt-kicker">NAIL ATELIER</div>' +
+            '<div class="receipt-shop">J\'s Shop</div>' +
+            '<div class="receipt-title">預約確認單</div>' +
+            '<div><span class="receipt-copy-tag">' + escapeHtml(labelText) + '</span></div>' +
+          '</div>' +
+          '<div class="receipt-time-highlight">' +
+            '<span>' + escapeHtml(item.date) + '</span>' +
+            '<span class="r-time-pill">' + escapeHtml(item.time) + '</span>' +
+          '</div>' +
+          '<table class="receipt-table">' +
+            '<tr><td class="r-lbl">👤 貴賓</td><td class="r-val">' + escapeHtml(item.name) + ' · ' + escapeHtml(memberText) + '</td></tr>' +
+            '<tr><td class="r-lbl">💅 項目</td><td class="r-val">' + escapeHtml(item.serviceCode) + ' ' + escapeHtml(item.serviceName) + '</td></tr>' +
+            '<tr><td class="r-lbl">💰 付款</td><td class="r-val"><span class="receipt-pay-pill">' + escapeHtml(payStatus) + '</span></td></tr>' +
+            '<tr><td class="r-lbl">📞 電話</td><td class="r-val">' + (item.phone ? escapeHtml(item.phone) : '—') + '</td></tr>' +
+            '<tr><td class="r-lbl">🪑 座位</td><td class="r-val"><span class="receipt-seat-pill">' + escapeHtml(getSeatCode(item)) + '</span></td></tr>' +
+              '<tr><td class="r-lbl">🔖 單號</td><td class="r-val" style="font-family:monospace;">' + escapeHtml(code) + '</td></tr>' +
+          '</table>' +
+          buildNailCheckBlock(item) +
+          noteBlock +
+          '<div class="receipt-qr-box">' +
+            buildQrSvg(code) +
+            '<div class="receipt-qr-code">' + escapeHtml(code) + '</div>' +
+          '</div>' +
+          '<div class="receipt-footer-clean">' +
+            '🖨️ 列印：' + escapeHtml(printTime) + '<br>' +
+            '請提前 5–10 分鐘出示 QR 報到' +
+          '</div>' +
+        '</div>' +
+      '</div>' + breakHtml;
+    }
+
+    function printAppointments(ids) {
+      var all = getAppointments();
+      var items = all.filter(function(a) { return ids.indexOf(a.id) !== -1; });
+      if (items.length === 0) return;
+
+      items.sort(function(a, b) {
+        return (a.date + a.time).localeCompare(b.date + b.time);
+      });
+
+      var now = new Date();
+      var printTime = now.getFullYear() + '/' +
+        String(now.getMonth()+1).padStart(2,'0') + '/' +
+        String(now.getDate()).padStart(2,'0') + ' ' +
+        String(now.getHours()).padStart(2,'0') + ':' +
+        String(now.getMinutes()).padStart(2,'0');
+
+      var modeEl = document.getElementById('globalCopyMode');
+      var mode = modeEl ? modeEl.value : 'both';
+      var copies = [];
+      items.forEach(function(item) {
+        if (mode === 'guest') {
+          copies.push({ item: item, label: '客人收執' });
+        } else if (mode === 'artist') {
+          copies.push({ item: item, label: '美甲師存聯' });
+        } else {
+          copies.push({ item: item, label: '客人收執' });
+          copies.push({ item: item, label: '美甲師存聯' });
+        }
+      });
+
+      var html = copies.map(function(entry, idx) {
+        return buildReceiptHtml(entry.item, printTime, idx < copies.length - 1, entry.label);
+      }).join('');
+
+      var printArea = document.getElementById('printArea');
+      printArea.innerHTML = html;
+      applyPrintPaperWidth(getSelectedPaperWidth());
+
+      function cleanup() {
+        printArea.innerHTML = '';
+        clearPrintPaperWidth();
+        window.removeEventListener('afterprint', cleanup);
+      }
+      window.addEventListener('afterprint', cleanup);
+      window.print();
+    }
+
+    // ========== 自訂日期選擇器 ==========
+    var calYear, calMonth;
+    var dateDisplay = document.getElementById('dateDisplay');
+    var dateHidden  = document.getElementById('date');
+    var datePicker  = document.getElementById('datePicker');
+    var calTitle    = document.getElementById('calTitle');
+    var calDays     = document.getElementById('calDays');
+
+    function openDatePicker() {
+      closeAllPickers();
+      var base = dateHidden.value ? new Date(dateHidden.value + 'T00:00:00') : new Date();
+      calYear  = base.getFullYear();
+      calMonth = base.getMonth();
+      renderCalendar();
+      datePicker.classList.add('show');
+    }
+
+    function renderCalendar() {
+      calTitle.textContent = calYear + '年' + (calMonth + 1) + '月';
+      var firstDay = new Date(calYear, calMonth, 1).getDay();
+      var daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+      var daysInPrev  = new Date(calYear, calMonth, 0).getDate();
+      var today = new Date();
+      today.setHours(0,0,0,0);
+      var selected = dateHidden.value;
+
+      var html = '';
+      var i, d;
+
+      for (i = firstDay - 1; i >= 0; i--) {
+        html += '<button type="button" class="cal-day other-month disabled">' + (daysInPrev - i) + '</button>';
+      }
+
+      for (d = 1; d <= daysInMonth; d++) {
+        var dateObj = new Date(calYear, calMonth, d);
+        var ymd = calYear + '-' + String(calMonth+1).padStart(2,'0') + '-' + String(d).padStart(2,'0');
+        var cls = 'cal-day';
+        var disabled = '';
+        if (dateObj < today) {
+          cls += ' disabled';
+          disabled = ' disabled';
+        }
+        if (dateObj.getTime() === today.getTime()) cls += ' today';
+        if (ymd === selected) cls += ' selected';
+        html += '<button type="button" class="' + cls + '" data-date="' + ymd + '"' + disabled + '>' + d + '</button>';
+      }
+
+      var total = firstDay + daysInMonth;
+      var remain = total % 7 === 0 ? 0 : 7 - (total % 7);
+      for (i = 1; i <= remain; i++) {
+        html += '<button type="button" class="cal-day other-month disabled">' + i + '</button>';
+      }
+
+      calDays.innerHTML = html;
+
+      calDays.querySelectorAll('.cal-day:not(.disabled)').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          var ymd = btn.getAttribute('data-date');
+          dateHidden.value = ymd;
+          var dt = new Date(ymd + 'T00:00:00');
+          var week = ['日','一','二','三','四','五','六'][dt.getDay()];
+          dateDisplay.value = dt.getFullYear() + '年' + (dt.getMonth()+1) + '月' + dt.getDate() + '日（' + week + '）';
+          datePicker.classList.remove('show');
+        });
+      });
+    }
+
+    document.getElementById('calPrev').addEventListener('click', function(e) {
+      e.stopPropagation();
+      calMonth--;
+      if (calMonth < 0) { calMonth = 11; calYear--; }
+      renderCalendar();
+    });
+    document.getElementById('calNext').addEventListener('click', function(e) {
+      e.stopPropagation();
+      calMonth++;
+      if (calMonth > 11) { calMonth = 0; calYear++; }
+      renderCalendar();
+    });
+
+    dateDisplay.addEventListener('click', function(e) {
+      e.stopPropagation();
+      openDatePicker();
+    });
+
+    // ========== 自訂時間選擇器（時鐘式） ==========
+    var timeDisplay = document.getElementById('timeDisplay');
+    var timeHidden  = document.getElementById('time');
+    var timePicker  = document.getElementById('timePicker');
+    var hourVal = document.getElementById('hourVal');
+    var minVal  = document.getElementById('minVal');
+    var tempHour = 10;
+    var tempMin  = 0;
+
+    function pad2(n) {
+      return String(n).padStart(2, '0');
+    }
+
+    function updateClockDisplay() {
+      hourVal.textContent = pad2(tempHour);
+      minVal.textContent  = pad2(tempMin);
+    }
+
+    function openTimePicker() {
+      closeAllPickers();
+      if (timeHidden.value) {
+        var parts = timeHidden.value.split(':');
+        tempHour = parseInt(parts[0], 10) || 10;
+        tempMin  = parseInt(parts[1], 10) || 0;
+      } else {
+        tempHour = 10;
+        tempMin  = 0;
+      }
+      updateClockDisplay();
+      timePicker.classList.add('show');
+    }
+
+    function bindLongPress(btnId, fn) {
+      var btn = document.getElementById(btnId);
+      var timer = null;
+      var interval = null;
+      var touchActive = false;
+
+      function start(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        clear();
+        fn();
+        timer = setTimeout(function() {
+          interval = setInterval(fn, 80);
+        }, 400);
+      }
+
+      function clear() {
+        clearTimeout(timer);
+        clearInterval(interval);
+        timer = null;
+        interval = null;
+      }
+
+      btn.addEventListener('touchstart', function(e) {
+        touchActive = true;
+        start(e);
+      }, { passive: false });
+
+      btn.addEventListener('touchend', function(e) {
+        e.stopPropagation();
+        clear();
+        setTimeout(function() { touchActive = false; }, 300);
+      });
+
+      btn.addEventListener('touchcancel', function() {
+        clear();
+        touchActive = false;
+      });
+
+      btn.addEventListener('mousedown', function(e) {
+        if (touchActive) return;
+        start(e);
+      });
+
+      btn.addEventListener('mouseup', clear);
+      btn.addEventListener('mouseleave', clear);
+      btn.addEventListener('click', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+      });
+    }
+
+    bindLongPress('hourUp', function() { tempHour = (tempHour + 1) % 24; updateClockDisplay(); });
+    bindLongPress('hourDown', function() { tempHour = (tempHour - 1 + 24) % 24; updateClockDisplay(); });
+    bindLongPress('minUp', function() { tempMin = (tempMin + 1) % 60; updateClockDisplay(); });
+    bindLongPress('minDown', function() { tempMin = (tempMin - 1 + 60) % 60; updateClockDisplay(); });
+
+    document.getElementById('timeConfirm').addEventListener('click', function(e) {
+      e.stopPropagation();
+      var t = pad2(tempHour) + ':' + pad2(tempMin);
+      timeHidden.value = t;
+      timeDisplay.value = t;
+      timePicker.classList.remove('show');
+    });
+    document.getElementById('timeCancel').addEventListener('click', function(e) {
+      e.stopPropagation();
+      timePicker.classList.remove('show');
+    });
+
+    timeDisplay.addEventListener('click', function(e) {
+      e.stopPropagation();
+      openTimePicker();
+    });
+
+    function closeAllPickers() {
+      datePicker.classList.remove('show');
+      timePicker.classList.remove('show');
+    }
+
+    document.addEventListener('click', function(e) {
+      if (!e.target.closest('.picker-wrap')) {
+        closeAllPickers();
+      }
+    });
+
+    // ========== 表單送出 ==========
+    document.getElementById('bookingForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+
+      var name = document.getElementById('name').value.trim();
+      var phone = document.getElementById('phone').value.trim();
+      var email = document.getElementById('email').value.trim();
+      var date = document.getElementById('date').value;
+      var time = document.getElementById('time').value;
+      var serviceCode = document.getElementById('serviceCode').value.trim();
+      var serviceName = document.getElementById('serviceName').value.trim();
+      var memberEl = document.querySelector('input[name="member"]:checked');
+      var member = memberEl ? memberEl.value : '否';
+      var note = document.getElementById('note').value.trim();
+
+      if (!name || !date || !time || !serviceCode || !serviceName) {
+        showToast('請完整填寫必填欄位（服務代碼需有效）');
+        return;
+      }
+
+      var rawId = Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+      var barcodeCode = 'JS' + rawId.slice(-6).toUpperCase().replace(/[^A-Z0-9]/g, '0');
+
+      var nailGeneral = document.getElementById('nailGeneral').checked;
+      var nailRemoval = document.getElementById('nailRemoval').checked;
+      var nailOtherCheck = document.getElementById('nailOtherCheck').checked;
+      var nailOtherText = document.getElementById('nailOtherText').value.trim();
+      var paymentStatus = document.getElementById('paymentStatus').value || '未收';
+      var receiptCopyMode = document.getElementById('receiptCopyMode').value || 'both';
+      var paperWidth = document.getElementById('paperWidthSelect') ? document.getElementById('paperWidthSelect').value : '58mm';
+      var gPaper = document.getElementById('globalPaperWidth');
+      if (gPaper) gPaper.value = paperWidth;
+      var seatCode = (document.getElementById('seatCode').value || DEFAULT_SEAT).toUpperCase();
+      if (hasSeatConflict(date, time, seatCode, null)) {
+        showToast('注意：座位 ' + seatCode + ' 在 ' + date + ' ' + time + ' 已有預約');
+      }
+
+      var appointment = {
+        id: rawId,
+        barcodeCode: barcodeCode,
+        name: name,
+        phone: phone,
+        email: email,
+        date: date,
+        time: time,
+        serviceCode: serviceCode,
+        serviceName: serviceName,
+        member: member,
+        nailStatus: {
+          general: nailGeneral,
+          removal: nailRemoval,
+          otherChecked: nailOtherCheck || !!nailOtherText,
+          otherText: nailOtherText
+        },
+        paymentStatus: paymentStatus,
+        seatCode: seatCode,
+        receiptCopyMode: receiptCopyMode,
+        note: note,
+        createdAt: new Date().toISOString()
+      };
+
+      var list = getAppointments();
+      list.push(appointment);
+      saveAppointments(list);
+
+      this.reset();
+      document.getElementById('date').value = '';
+      document.getElementById('dateDisplay').value = '';
+      document.getElementById('time').value = '';
+      document.getElementById('timeDisplay').value = '';
+      document.getElementById('serviceName').value = '';
+      document.getElementById('memberNo').checked = true;
+      document.getElementById('serviceHint').textContent = '輸入代碼後自動帶入名稱，或從下方點選';
+      document.getElementById('serviceHint').style.color = '';
+      document.getElementById('nailGeneral').checked = false;
+      document.getElementById('nailRemoval').checked = false;
+      document.getElementById('nailOtherCheck').checked = false;
+      document.getElementById('nailOtherText').value = '';
+      document.getElementById('paymentStatus').value = '未收';
+      document.getElementById('receiptCopyMode').value = 'both';
+      renderList();
+      showToast('預約成功！QR 編號：' + barcodeCode);
+    });
+
+    document.getElementById('resetBtn').addEventListener('click', function() {
+      document.getElementById('bookingForm').reset();
+      document.getElementById('date').value = '';
+      document.getElementById('dateDisplay').value = '';
+      document.getElementById('time').value = '';
+      document.getElementById('timeDisplay').value = '';
+      document.getElementById('serviceName').value = '';
+      document.getElementById('memberNo').checked = true;
+      document.getElementById('serviceHint').textContent = '輸入代碼後自動帶入名稱，或從下方點選';
+      document.getElementById('serviceHint').style.color = '';
+      document.getElementById('nailGeneral').checked = false;
+      document.getElementById('nailRemoval').checked = false;
+      document.getElementById('nailOtherCheck').checked = false;
+      document.getElementById('nailOtherText').value = '';
+      document.getElementById('paymentStatus').value = '未收';
+      document.getElementById('receiptCopyMode').value = 'both';
+    });
+
+    // ========== Enter 跳下一格 ==========
+    document.querySelectorAll('[data-next]').forEach(function(el) {
+      el.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          var nextId = this.getAttribute('data-next');
+          if (nextId === 'submit') {
+            document.getElementById('submitBtn').focus();
+            return;
+          }
+          var nextEl = document.getElementById(nextId);
+          if (nextEl) {
+            nextEl.focus();
+            if (nextEl.select) nextEl.select();
+          }
+        }
+      });
+    });
+
+    // ========== JSON 備份匯出 / 匯入 ==========
+    document.getElementById('exportJsonBtn').addEventListener('click', function() {
+      var payload = {
+        exportedAt: new Date().toISOString(),
+        appointments: getAppointments(),
+        services: getServices()
+      };
+      var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      var d = new Date();
+      var stamp = d.getFullYear() + String(d.getMonth()+1).padStart(2,'0') + String(d.getDate()).padStart(2,'0');
+      a.href = url;
+      a.download = 'Js_Shop_預約備份_' + stamp + '.json';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('已匯出預約備份 JSON');
+    });
+
+    var importFileInput = document.getElementById('importJsonFile');
+    document.getElementById('importJsonBtn').addEventListener('click', function() {
+      importFileInput.value = '';
+      importFileInput.click();
+    });
+
+    importFileInput.addEventListener('change', function() {
+      var file = this.files && this.files[0];
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function() {
+        try {
+          var parsed = JSON.parse(reader.result);
+          var importedAppts = Array.isArray(parsed) ? parsed : (parsed.appointments || []);
+          var importedServices = (!Array.isArray(parsed) && Array.isArray(parsed.services)) ? parsed.services : null;
+          if (!Array.isArray(importedAppts)) {
+            showToast('備份檔案格式不正確');
+            return;
+          }
+          var existing = getAppointments();
+          var map = {};
+          existing.forEach(function(item) { map[item.id] = item; });
+          importedAppts.forEach(function(item) {
+            if (item && item.id) {
+              if (!item.barcodeCode) item.barcodeCode = getShortCode(item);
+              map[item.id] = item;
+            }
+          });
+          var merged = Object.keys(map).map(function(k) { return map[k]; });
+          saveAppointments(merged);
+          if (importedServices && importedServices.length) {
+            saveServices(importedServices);
+            renderServiceTags();
+          }
+          renderList();
+          showToast('已匯入並合併 ' + importedAppts.length + ' 筆預約');
+        } catch (err) {
+          showToast('無法讀取 JSON 備份檔');
+        }
+      };
+      reader.readAsText(file, 'utf-8');
+    });
+    // ========== Email 提醒整合（EmailJS 純前端免 GAS，固定收件人：jsnail2026@gmail.com） ==========
+    const EMAIL_CFG_KEY = 'js_shop_emailjs_config';
+    const FIXED_ARTIST_EMAIL = 'jsnail2026@gmail.com';
+    const DEFAULT_EMAIL_SUBJECT = '【J\'s Shop 美甲師提醒｜{stage}】{name} - {date} {time}';
+    const DEFAULT_EMAIL_TEMPLATE =
+      '美甲師您好，{stage}：\n' +
+      '• 客人姓名：{name}（會員：{member}）\n' +
+      '• 預約時間：{date} {time}\n' +
+      '• 服務項目：{service}\n' +
+      '• 預約編號：{code}\n' +
+      '• 客人電話：{phone}\n' +
+      '• 備註：{note}';
+
+    function getEmailConfig() {
+      try {
+        var cfg = JSON.parse(localStorage.getItem(EMAIL_CFG_KEY)) || {};
+        return {
+          publicKey: (cfg.publicKey || '').trim(),
+          serviceId: (cfg.serviceId || '').trim(),
+          templateId: (cfg.templateId || '').trim(),
+          artistEmail: FIXED_ARTIST_EMAIL,
+          subject: cfg.subject || DEFAULT_EMAIL_SUBJECT,
+          template: cfg.template || DEFAULT_EMAIL_TEMPLATE
+        };
+      } catch (e) {
+        return {
+          publicKey: '',
+          serviceId: '',
+          templateId: '',
+          artistEmail: FIXED_ARTIST_EMAIL,
+          subject: DEFAULT_EMAIL_SUBJECT,
+          template: DEFAULT_EMAIL_TEMPLATE
+        };
+      }
+    }
+
+    function initEmailJsClient(cfg) {
+      if (!window.emailjs || !cfg.publicKey) return false;
+      try {
+        window.emailjs.init({ publicKey: cfg.publicKey });
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function loadEmailConfigUI() {
+      var cfg = getEmailConfig();
+      document.getElementById('ejsPublicKey').value = cfg.publicKey;
+      document.getElementById('ejsServiceId').value = cfg.serviceId;
+      document.getElementById('ejsTemplateId').value = cfg.templateId;
+      document.getElementById('artistEmail').value = FIXED_ARTIST_EMAIL;
+      document.getElementById('emailSubject').value = cfg.subject;
+      document.getElementById('emailTemplate').value = cfg.template;
+      initEmailJsClient(cfg);
+    }
+
+    document.getElementById('saveEmailConfigBtn').addEventListener('click', function() {
+      var cfg = {
+        publicKey: document.getElementById('ejsPublicKey').value.trim(),
+        serviceId: document.getElementById('ejsServiceId').value.trim(),
+        templateId: document.getElementById('ejsTemplateId').value.trim(),
+        artistEmail: FIXED_ARTIST_EMAIL,
+        subject: document.getElementById('emailSubject').value.trim() || DEFAULT_EMAIL_SUBJECT,
+        template: document.getElementById('emailTemplate').value.trim() || DEFAULT_EMAIL_TEMPLATE
+      };
+      localStorage.setItem(EMAIL_CFG_KEY, JSON.stringify(cfg));
+      initEmailJsClient(cfg);
+      showToast('已儲存 EmailJS 設定（收件人：' + FIXED_ARTIST_EMAIL + '）');
+    });
+
+    function fillEmailTemplate(tpl, item, stageLabel) {
+      var code = getShortCode(item);
+      return String(tpl || '')
+        .replace(/\{stage\}/g, stageLabel || '預約提醒')
+        .replace(/\{name\}/g, item.name || '')
+        .replace(/\{code\}/g, code)
+        .replace(/\{date\}/g, item.date || '')
+        .replace(/\{time\}/g, item.time || '')
+        .replace(/\{service\}/g, (item.serviceCode || '') + ' ' + (item.serviceName || ''))
+        .replace(/\{member\}/g, item.member || '否')
+        .replace(/\{phone\}/g, item.phone || '無')
+        .replace(/\{note\}/g, item.note || '無');
+    }
+
+    function sendArtistEmail(item, stageType, silentIfMissing) {
+      var cfg = getEmailConfig();
+      if (!cfg.publicKey || !cfg.serviceId || !cfg.templateId) {
+        var msg = '請先填寫並儲存 EmailJS Public Key、Service ID 與 Template ID';
+        if (!silentIfMissing) showToast(msg);
+        return Promise.reject(new Error(msg));
+      }
+      if (!window.emailjs) {
+        return Promise.reject(new Error('EmailJS SDK 尚未載入，請檢查網路'));
+      }
+      initEmailJsClient(cfg);
+
+      var stageLabel = stageType === 'booking' ? '新預約成立' : '手動立刻寄送';
+      var code = getShortCode(item);
+      var serviceText = (item.serviceCode || '') + ' ' + (item.serviceName || '');
+      var subject = fillEmailTemplate(cfg.subject, item, stageLabel);
+      var message = fillEmailTemplate(cfg.template, item, stageLabel);
+
+      var templateParams = {
+        to_email: FIXED_ARTIST_EMAIL,
+        artist_email: FIXED_ARTIST_EMAIL,
+        subject: subject,
+        message: message,
+        stage: stageLabel,
+        name: item.name || '',
+        code: code,
+        date: item.date || '',
+        time: item.time || '',
+        service: serviceText,
+        member: item.member || '否',
+        phone: item.phone || '無',
+        note: item.note || '無'
+      };
+
+      return window.emailjs.send(cfg.serviceId, cfg.templateId, templateParams, {
+        publicKey: cfg.publicKey
+      }).then(function() {
+        return { to: FIXED_ARTIST_EMAIL };
+      });
+    }
+
+    function sendEmailReminder(id) {
+      var list = getAppointments();
+      var item = list.find(function(a) { return a.id === id; });
+      if (!item) return;
+      sendArtistEmail(item, 'manual', false)
+        .then(function(res) {
+          item.emailRemindedAt = new Date().toISOString();
+          saveAppointments(list);
+          renderList();
+          showToast('已透過 EmailJS 寄出給美甲師 ' + res.to);
+        })
+        .catch(function(err) {
+          var detail = (err && (err.text || err.message)) ? (err.text || err.message) : '未知錯誤';
+          showToast('寄信失敗：' + detail);
+        });
+    }
+
+    document.getElementById('testEmailSendBtn').addEventListener('click', function() {
+      var dummy = {
+        id: 'test',
+        barcodeCode: 'JSTEST',
+        name: '測試客人',
+        date: new Date().toISOString().slice(0, 10),
+        time: '14:00',
+        serviceCode: '001',
+        serviceName: '一般美甲',
+        member: '否',
+        phone: '0900-000-000',
+        note: 'EmailJS 測試立刻寄信'
+      };
+      sendArtistEmail(dummy, 'booking', false)
+        .then(function(res) { showToast('測試信已透過 EmailJS 寄給 ' + res.to); })
+        .catch(function(err) {
+          var detail = (err && (err.text || err.message)) ? (err.text || err.message) : '未知錯誤';
+          showToast('測試失敗：' + detail);
+        });
+    });
+
+    function checkLegacyAppointmentsBanner() {
+      var current = getAppointments();
+      var found = [];
+      try {
+        for (var i = 0; i < localStorage.length; i++) {
+          var k = localStorage.key(i);
+          if (!k || k === APPT_KEY) continue;
+          if (k.indexOf('appoint') !== -1 || k.indexOf('appt') !== -1 || k.indexOf('js_shop') !== -1) {
+            var raw = JSON.parse(localStorage.getItem(k));
+            var arr = Array.isArray(raw) ? raw : (raw && Array.isArray(raw.appointments) ? raw.appointments : null);
+            if (arr && arr.length > 0 && arr[0] && arr[0].date && arr[0].name) {
+              found = found.concat(arr);
+            }
+          }
+        }
+      } catch (e) {}
+      var bar = document.getElementById('legacyRecoveryBar');
+      if (!bar) return;
+      if (found.length > 0 && current.length === 0) {
+        document.getElementById('legacyRecoveryText').textContent = '在瀏覽器找到 ' + found.length + ' 筆舊預約紀錄，可一鍵復原。';
+        bar.style.display = 'flex';
+        document.getElementById('recoverLegacyBtn').onclick = function() {
+          saveAppointments(found);
+          bar.style.display = 'none';
+          renderList();
+          showToast('已復原 ' + found.length + ' 筆預約紀錄');
+        };
+      } else {
+        bar.style.display = 'none';
+      }
+    }// ========== 分頁切換、狀態篩選與 Google Sheet 連結 ==========
+    var currentStatusFilter = 'all';
+    var SHEET_URL_CONST = 'https://docs.google.com/spreadsheets/d/1cmeIh8O1V0g0c2TX1Hwsm2Yg0e1YDGOMr_MhXmuRXBc/edit?usp=sharing';
+
+    function switchTab(target) {
+      document.querySelectorAll('.tab-btn').forEach(function(b) {
+        b.classList.toggle('active', b.getAttribute('data-tab') === target);
+      });
+      document.querySelectorAll('.tab-panel').forEach(function(p) {
+        p.classList.toggle('active', p.id === 'tab-' + target);
+      });
+    }
+
+    document.querySelectorAll('.tab-btn').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        switchTab(btn.getAttribute('data-tab'));
+      });
+    });
+
+    function playScanBeep() {
+      try {
+        var AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        var ctx = new AudioCtx();
+        var osc = ctx.createOscillator();
+        var gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(880, ctx.currentTime);
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.14);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.15);
+      } catch (e) {}
+    }
+
+    var lastScannedApptId = null;
+    var currentSearchQuery = '';
+    var onlyTodayFilter = false;
+
+    function getTodayYmd() {
+      var d = new Date();
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    }
+
+    function updateQuickStats(allList) {
+      var today = getTodayYmd();
+      var total = allList.length;
+      var todayCnt = allList.filter(function(a) { return a.date === today && !a.cancelled; }).length;
+      var activeCnt = allList.filter(function(a) { return !a.cancelled && !a.arrived; }).length;
+      var arrivedCnt = allList.filter(function(a) { return !a.cancelled && !!a.arrived; }).length;
+      var elT = document.getElementById('statTotal');
+      var elD = document.getElementById('statToday');
+      var elA = document.getElementById('statActive');
+      var elR = document.getElementById('statArrived');
+      if (elT) elT.textContent = total;
+      if (elD) elD.textContent = todayCnt;
+      if (elA) elA.textContent = activeCnt;
+      if (elR) elR.textContent = arrivedCnt;
+    }
+
+    function renderRecentCodeChips(allList) {
+      var row = document.getElementById('recentCodesRow');
+      if (!row) return;
+      var active = allList.filter(function(a) { return !a.cancelled; }).slice(0, 5);
+      var html = '<span>快速帶入：</span>';
+      if (!active.length) {
+        html += '<span>尚無預約</span>';
+      } else {
+        active.forEach(function(a) {
+          var c = getShortCode(a);
+          html += '<button type="button" class="recent-code-chip" data-quick-code="' + escapeHtml(c) + '">' + escapeHtml(a.name + ' · ' + c) + '</button>';
+        });
+      }
+      row.innerHTML = html;
+      row.querySelectorAll('[data-quick-code]').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          var c = btn.getAttribute('data-quick-code');
+          scanInput.value = c;
+          handleScanLookup(c);
+        });
+      });
+    }
+
+    function renderScanResultCard(found) {
+      var card = document.getElementById('scanResultCard');
+      if (!card) return;
+      if (!found) {
+        lastScannedApptId = null;
+        card.classList.remove('show');
+        return;
+      }
+      lastScannedApptId = found.id;
+      var code = getShortCode(found);
+      document.getElementById('scanResName').textContent = found.name;
+      var badges = [];
+      badges.push('<span class="member-badge ' + (found.member === '是' ? 'member-yes' : 'member-no') + '">' + (found.member === '是' ? '會員' : '非會員') + '</span>');
+      if (found.arrived) badges.push('<span class="arrived-badge">已到 ' + escapeHtml(found.arrivedAtLabel || '') + '</span>');
+      if (found.cancelled) badges.push('<span class="cancelled-badge">已取消</span>');
+      badges.push('<span class="appt-code-tag">QR ' + escapeHtml(code) + '</span>');
+      document.getElementById('scanResBadges').innerHTML = badges.join('');
+      document.getElementById('scanResService').textContent = found.serviceCode + ' ' + found.serviceName;
+
+      document.getElementById('scanResGrid').innerHTML =
+        '<div><strong>日期：</strong>' + escapeHtml(found.date) + '</div>' +
+        '<div><strong>時間：</strong>' + escapeHtml(found.time) + '</div>' +
+        '<div><strong>電話：</strong>' + (found.phone ? escapeHtml(found.phone) : '—') + '</div>' +
+        '<div><strong>📝 備註：</strong>' + (found.note ? escapeHtml(found.note) : '無') + '</div>';
+
+      card.classList.add('show');
+    }
+
+    document.querySelectorAll('.filter-chip').forEach(function(chip) {
+      chip.addEventListener('click', function() {
+        currentStatusFilter = chip.getAttribute('data-filter') || 'all';
+        document.querySelectorAll('.filter-chip').forEach(function(c) { c.classList.remove('active'); });
+        chip.classList.add('active');
+        renderList();
+      });
+    });
+
+    var copySheetBtn = document.getElementById('copySheetUrlBtn');
+    if (copySheetBtn) {
+      copySheetBtn.addEventListener('click', function() {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(SHEET_URL_CONST).then(function() {
+            showToast('已複製 Google Sheet 排程表網址');
+          }).catch(function() { showToast('請直接點選上方按鈕開啟排程表'); });
+        } else {
+          showToast('請直接點選上方按鈕開啟排程表');
+        }
+      });
+    }
+
+    
+    document.getElementById('scanResArriveBtn').addEventListener('click', function() {
+      if (lastScannedApptId) openArriveModal(lastScannedApptId);
+    });
+    document.getElementById('scanResPrintBtn').addEventListener('click', function() {
+      if (lastScannedApptId) printAppointments([lastScannedApptId]);
+    });
+    document.getElementById('scanResEditBtn').addEventListener('click', function() {
+      if (lastScannedApptId) openEditModal(lastScannedApptId);
+    });
+    document.getElementById('scanResCancelBtn').addEventListener('click', function() {
+      if (lastScannedApptId) openCancelModal(lastScannedApptId);
+    });
+    document.getElementById('scanResCopyBtn').addEventListener('click', function() {
+      if (!lastScannedApptId) return;
+      var item = getAppointments().find(function(a) { return a.id === lastScannedApptId; });
+      if (!item) return;
+      var code = getShortCode(item);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).then(function() { showToast('已複製編號 ' + code); });
+      } else {
+        showToast('編號：' + code);
+      }
+    });
+
+    // 列表搜尋與今日篩選
+    var listSearchInput = document.getElementById('listSearchInput');
+    if (listSearchInput) {
+      listSearchInput.addEventListener('input', function() {
+        currentSearchQuery = this.value.trim().toLowerCase();
+        renderList();
+      });
+    }
+    var jumpTodayBtn = document.getElementById('jumpTodayBtn');
+    if (jumpTodayBtn) {
+      jumpTodayBtn.addEventListener('click', function() {
+        onlyTodayFilter = !onlyTodayFilter;
+        jumpTodayBtn.classList.toggle('btn-primary', onlyTodayFilter);
+        jumpTodayBtn.classList.toggle('btn-secondary', !onlyTodayFilter);
+        renderList();
+      });
+    }
+    var clearSearchBtn = document.getElementById('clearSearchBtn');
+    if (clearSearchBtn) {
+      clearSearchBtn.addEventListener('click', function() {
+        currentSearchQuery = '';
+        onlyTodayFilter = false;
+        currentStatusFilter = 'all';
+        if (listSearchInput) listSearchInput.value = '';
+        if (jumpTodayBtn) {
+          jumpTodayBtn.classList.remove('btn-primary');
+          jumpTodayBtn.classList.add('btn-secondary');
+        }
+        document.querySelectorAll('.filter-chip').forEach(function(c) {
+          c.classList.toggle('active', c.getAttribute('data-filter') === 'all');
+        });
+        renderList();
+      });
+    }
+    document.querySelectorAll('.stat-tile[data-quick]').forEach(function(tile) {
+      tile.addEventListener('click', function() {
+        var q = tile.getAttribute('data-quick');
+        document.querySelectorAll('.stat-tile').forEach(function(t) { t.classList.remove('active-tile'); });
+        tile.classList.add('active-tile');
+        if (q === 'today') {
+          onlyTodayFilter = true;
+          currentStatusFilter = 'all';
+        } else {
+          onlyTodayFilter = false;
+          currentStatusFilter = q;
+        }
+        document.querySelectorAll('.filter-chip').forEach(function(c) {
+          c.classList.toggle('active', c.getAttribute('data-filter') === currentStatusFilter);
+        });
+        renderList();
+      });
+    });
+
+    
+    // ========== 座位管理與大字列印 ==========
+    const SEAT_KEY = 'js_shop_seats';
+    const DEFAULT_SEATS = [
+      { code: 'Si01', label: '主位' },
+      { code: 'Si02', label: '副位' },
+      { code: 'VIP01', label: 'VIP 專區' }
+    ];
+
+    function getSeats() {
+      try {
+        var raw = JSON.parse(localStorage.getItem(SEAT_KEY));
+        if (Array.isArray(raw) && raw.length) return raw;
+      } catch (e) {}
+      var seeded = DEFAULT_SEATS.slice();
+      saveSeats(seeded);
+      return seeded;
+    }
+
+    function saveSeats(list) {
+      localStorage.setItem(SEAT_KEY, JSON.stringify(list));
+    }
+
+    function renderSeatSelects() {
+      var seats = getSeats();
+      var currentBooking = document.getElementById('seatCode') ? document.getElementById('seatCode').value : DEFAULT_SEAT;
+      var currentEdit = document.getElementById('editSeatCode') ? document.getElementById('editSeatCode').value : DEFAULT_SEAT;
+      var currentPrint = document.getElementById('printSeatSelect') ? document.getElementById('printSeatSelect').value : '';
+
+      var optsHtml = seats.map(function(s) {
+        var txt = s.code + (s.label ? '（' + s.label + '）' : '');
+        return '<option value="' + escapeHtml(s.code) + '">' + escapeHtml(txt) + '</option>';
+      }).join('');
+
+      var bSel = document.getElementById('seatCode');
+      if (bSel) {
+        bSel.innerHTML = optsHtml;
+        if (seats.some(function(s) { return s.code === currentBooking; })) bSel.value = currentBooking;
+      }
+      var eSel = document.getElementById('editSeatCode');
+      if (eSel) {
+        eSel.innerHTML = optsHtml;
+        if (seats.some(function(s) { return s.code === currentEdit; })) eSel.value = currentEdit;
+      }
+      var pSel = document.getElementById('printSeatSelect');
+      if (pSel) {
+        pSel.innerHTML = optsHtml;
+        if (seats.some(function(s) { return s.code === currentPrint; })) pSel.value = currentPrint;
+      }
+    }
+
+    function printSeatSign(code, noteText, paperWidth) {
+      var seats = getSeats();
+      var cleanCode = String(code || DEFAULT_SEAT).trim().toUpperCase();
+      var found = seats.find(function(s) { return s.code.toUpperCase() === cleanCode; });
+      var label = found && found.label ? found.label : '美甲座位';
+      var note = String(noteText || '').trim();
+      var now = new Date();
+      var stamp = now.getFullYear() + '/' +
+        String(now.getMonth()+1).padStart(2,'0') + '/' +
+        String(now.getDate()).padStart(2,'0') + ' ' +
+        String(now.getHours()).padStart(2,'0') + ':' +
+        String(now.getMinutes()).padStart(2,'0');
+
+      var noteHtml = note
+        ? '<div class="seat-sign-note">📌 備註：' + escapeHtml(note) + '</div>'
+        : '<div class="seat-sign-note">📌 備註：______________________<br>_____________________________</div>';
+
+      var html = '<div class="seat-sign-receipt">' +
+        '<div class="seat-sign-kicker">J\'s SHOP · SEAT SIGN</div>' +
+        '<div class="seat-sign-label">' + escapeHtml(label) + '</div>' +
+        '<div class="seat-sign-code">' + escapeHtml(cleanCode) + '</div>' +
+        noteHtml +
+        '<div class="seat-sign-qr" style="margin-top:10px;">' +
+          '<div style="font-size:19px;font-weight:900;letter-spacing:2px;margin-bottom:8px;line-height:1.3;">💬 LINE 社群<br><span style="font-size:22px;">掃碼加入</span></div>' +
+          buildQrSvg('https://line.me/ti/g2/aeUuoibfjT9MCdZUXLHmrq4piE-ZDjyDMvaoQw?utm_source=invitation&utm_medium=link_copy&utm_campaign=default', 160) +
+        '</div>' +
+        '<div class="seat-sign-footer">列印：' + escapeHtml(stamp) + '</div>' +
+      '</div>';
+
+      var printArea = document.getElementById('printArea');
+      printArea.innerHTML = html;
+      applyPrintPaperWidth(getSelectedPaperWidth(paperWidth));
+      function cleanup() {
+        printArea.innerHTML = '';
+        clearPrintPaperWidth();
+        window.removeEventListener('afterprint', cleanup);
+      }
+      window.addEventListener('afterprint', cleanup);
+      window.print();
+    }
+
+    function renderSeatTags() {
+      var box = document.getElementById('seatTags');
+      if (!box) return;
+      var seats = getSeats();
+      box.innerHTML = seats.map(function(s) {
+        var delBtn = (seats.length > 1)
+          ? '<span class="del" data-del-seat="' + escapeHtml(s.code) + '" title="刪除座位">×</span>'
+          : '';
+        return '<div class="seat-tag">' +
+          '<strong>' + escapeHtml(s.code) + '</strong>' +
+          (s.label ? '<span>' + escapeHtml(s.label) + '</span>' : '') +
+          '<button type="button" class="seat-print-mini" data-print-seat="' + escapeHtml(s.code) + '">大字列印</button>' +
+          delBtn +
+        '</div>';
+      }).join('');
+
+      box.querySelectorAll('[data-print-seat]').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          var code = btn.getAttribute('data-print-seat');
+          var pSel = document.getElementById('printSeatSelect');
+          if (pSel) pSel.value = code;
+          var note = document.getElementById('printSeatNote') ? document.getElementById('printSeatNote').value : '';
+          var pw = document.getElementById('printSeatPaperWidth') ? document.getElementById('printSeatPaperWidth').value : '58mm';
+          printSeatSign(code, note, pw);
+        });
+      });
+
+      box.querySelectorAll('[data-del-seat]').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          var code = btn.getAttribute('data-del-seat');
+          if (!confirm('確定刪除座位「' + code + '」？')) return;
+          var next = getSeats().filter(function(s) { return s.code !== code; });
+          saveSeats(next);
+          renderSeatTags();
+          renderSeatSelects();
+          showToast('已刪除座位 ' + code);
+        });
+      });
+    }
+
+    var newSeatCodeEl = document.getElementById('newSeatCode');
+    var newSeatLabelEl = document.getElementById('newSeatLabel');
+    if (newSeatCodeEl) {
+      newSeatCodeEl.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') { e.preventDefault(); if (newSeatLabelEl) newSeatLabelEl.focus(); }
+      });
+    }
+    if (newSeatLabelEl) {
+      newSeatLabelEl.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') { e.preventDefault(); document.getElementById('addSeatBtn').click(); }
+      });
+    }
+    var addSeatBtn = document.getElementById('addSeatBtn');
+    if (addSeatBtn) {
+      addSeatBtn.addEventListener('click', function() {
+        var codeEl = document.getElementById('newSeatCode');
+        var labelEl = document.getElementById('newSeatLabel');
+        var code = (codeEl.value || '').trim().toUpperCase();
+        var label = (labelEl.value || '').trim();
+        if (!code) {
+          showToast('請輸入座位代碼');
+          return;
+        }
+        var seats = getSeats();
+        if (seats.some(function(s) { return s.code.toUpperCase() === code; })) {
+          showToast('座位代碼已存在');
+          return;
+        }
+        seats.push({ code: code, label: label });
+        saveSeats(seats);
+        codeEl.value = '';
+        labelEl.value = '';
+        renderSeatTags();
+        renderSeatSelects();
+        showToast('已新增座位 ' + code);
+      });
+    }
+
+    var printSeatSignBtn = document.getElementById('printSeatSignBtn');
+    if (printSeatSignBtn) {
+      printSeatSignBtn.addEventListener('click', function() {
+        var code = document.getElementById('printSeatSelect').value;
+        var note = document.getElementById('printSeatNote').value;
+        var pw = document.getElementById('printSeatPaperWidth') ? document.getElementById('printSeatPaperWidth').value : '58mm';
+        printSeatSign(code, note, pw);
+      });
+    }
+
+    // 初始化
+
+    (function syncBackupOnce() {
+      var SYNC_KEY = 'js_shop_backup_20261219_synced';
+      if (localStorage.getItem(SYNC_KEY)) return;
+      try {
+        var curAppts = JSON.parse(localStorage.getItem(APPT_KEY) || '[]');
+        if (!Array.isArray(curAppts)) curAppts = [];
+        var map = {};
+        curAppts.forEach(function(a) { if (a && a.id) map[a.id] = a; });
+        SEED_APPOINTMENTS.forEach(function(a) { if (a && a.id && !map[a.id]) map[a.id] = a; });
+        saveAppointments(Object.keys(map).map(function(k) { return map[k]; }));
+        saveServices(DEFAULT_SERVICES.slice());
+        localStorage.setItem(SYNC_KEY, '1');
+      } catch (e) {}
+    })();
+
+
+    // ========== Firebase Firestore REST 跨裝置同步 ==========
+    const FB_CFG_KEY = 'js_shop_firebase_sync_cfg';
+    var fbPollTimer = null;
+    var fbSyncing = false;
+
+    function getFirebaseConfig() {
+      try {
+        var c = JSON.parse(localStorage.getItem(FB_CFG_KEY)) || {};
+        return {
+          apiKey: (c.apiKey || '').trim(),
+          projectId: (c.projectId || '').trim(),
+          collection: (c.collection || 'js_shop_appointments').trim() || 'js_shop_appointments'
+        };
+      } catch (e) {
+        return { apiKey: '', projectId: '', collection: 'js_shop_appointments' };
+      }
+    }
+
+    function setSyncStatusText(txt) {
+      var el = document.getElementById('fbSyncStatus');
+      if (el) el.value = txt;
+    }
+
+    function loadFirebaseUI() {
+      var c = getFirebaseConfig();
+      var k = document.getElementById('fbApiKey');
+      var p = document.getElementById('fbProjectId');
+      var col = document.getElementById('fbCollection');
+      if (k) k.value = c.apiKey;
+      if (p) p.value = c.projectId;
+      if (col) col.value = c.collection;
+      if (c.apiKey && c.projectId) {
+        setSyncStatusText('已設定（輪詢同步中）');
+        startFirebasePolling();
+      }
+    }
+
+    function fbDocUrl(cfg, docId) {
+      return 'https://firestore.googleapis.com/v1/projects/' + encodeURIComponent(cfg.projectId) +
+        '/databases/(default)/documents/' + encodeURIComponent(cfg.collection) + '/' + encodeURIComponent(docId) +
+        '?key=' + encodeURIComponent(cfg.apiKey);
+    }
+
+    function fbListUrl(cfg) {
+      return 'https://firestore.googleapis.com/v1/projects/' + encodeURIComponent(cfg.projectId) +
+        '/databases/(default)/documents/' + encodeURIComponent(cfg.collection) +
+        '?pageSize=200&key=' + encodeURIComponent(cfg.apiKey);
+    }
+
+    function pushAppointmentToCloud(item) {
+      var cfg = getFirebaseConfig();
+      if (!cfg.apiKey || !cfg.projectId || !item || !item.id) return Promise.resolve();
+      var body = {
+        fields: {
+          payloadJson: { stringValue: JSON.stringify(item) },
+          updatedAt: { stringValue: new Date().toISOString() }
+        }
+      };
+      return fetch(fbDocUrl(cfg, item.id), {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      }).then(function(r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+      });
+    }
+
+    function deleteAppointmentFromCloud(id) {
+      var cfg = getFirebaseConfig();
+      if (!cfg.apiKey || !cfg.projectId || !id) return Promise.resolve();
+      return fetch(fbDocUrl(cfg, id), { method: 'DELETE' }).catch(function() {});
+    }
+
+    function syncAppointmentsWithCloud(silent) {
+      var cfg = getFirebaseConfig();
+      if (!cfg.apiKey || !cfg.projectId) {
+        if (!silent) showToast('請先填寫 Firebase API Key 與 Project ID');
+        return Promise.resolve();
+      }
+      if (fbSyncing) return Promise.resolve();
+      fbSyncing = true;
+      return fetch(fbListUrl(cfg))
+        .then(function(r) {
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          return r.json();
+        })
+        .then(function(data) {
+          var docs = (data && Array.isArray(data.documents)) ? data.documents : [];
+          var cloudMap = {};
+          docs.forEach(function(d) {
+            var f = d.fields || {};
+            if (f.payloadJson && f.payloadJson.stringValue) {
+              try {
+                var parsed = JSON.parse(f.payloadJson.stringValue);
+                if (parsed && parsed.id) cloudMap[parsed.id] = parsed;
+              } catch (e) {}
+            }
+          });
+          var localList = getAppointments();
+          var localMap = {};
+          localList.forEach(function(a) { if (a && a.id) localMap[a.id] = a; });
+
+          var mergedMap = {};
+          Object.keys(localMap).forEach(function(id) { mergedMap[id] = localMap[id]; });
+          Object.keys(cloudMap).forEach(function(id) {
+            var loc = localMap[id];
+            var rem = cloudMap[id];
+            var locT = Date.parse((loc && (loc.updatedAt || loc.createdAt)) || 0) || 0;
+            var remT = Date.parse((rem && (rem.updatedAt || rem.createdAt)) || 0) || 0;
+            mergedMap[id] = (remT >= locT) ? rem : loc;
+          });
+
+          var mergedList = Object.keys(mergedMap).map(function(id) { return mergedMap[id]; });
+          saveAppointments(mergedList);
+          renderList();
+
+          // 將本機較新或雲端缺少的資料補推上去
+          var pushes = [];
+          mergedList.forEach(function(item) {
+            var rem = cloudMap[item.id];
+            var locT = Date.parse(item.updatedAt || item.createdAt || 0) || 0;
+            var remT = Date.parse((rem && (rem.updatedAt || rem.createdAt)) || 0) || 0;
+            if (!rem || locT > remT) pushes.push(pushAppointmentToCloud(item).catch(function() {}));
+          });
+          return Promise.all(pushes);
+        })
+        .then(function() {
+          var now = new Date();
+          setSyncStatusText('已同步 ' + String(now.getHours()).padStart(2,'0') + ':' + String(now.getMinutes()).padStart(2,'0') + ':' + String(now.getSeconds()).padStart(2,'0'));
+          if (!silent) showToast('雲端雙向同步完成');
+        })
+        .catch(function(err) {
+          setSyncStatusText('同步失敗（請檢查規則/金鑰）');
+          if (!silent) showToast('雲端同步失敗：' + (err.message || '網路錯誤'));
+        })
+        .finally(function() { fbSyncing = false; });
+    }
+
+    function startFirebasePolling() {
+      if (fbPollTimer) clearInterval(fbPollTimer);
+      syncAppointmentsWithCloud(true);
+      fbPollTimer = setInterval(function() { syncAppointmentsWithCloud(true); }, 10000);
+    }
+
+    var saveCloudBtn = document.getElementById('saveCloudBtn');
+    if (saveCloudBtn) {
+      saveCloudBtn.addEventListener('click', function() {
+        var cfg = {
+          apiKey: (document.getElementById('fbApiKey').value || '').trim(),
+          projectId: (document.getElementById('fbProjectId').value || '').trim(),
+          collection: (document.getElementById('fbCollection').value || 'js_shop_appointments').trim() || 'js_shop_appointments'
+        };
+        localStorage.setItem(FB_CFG_KEY, JSON.stringify(cfg));
+        if (!cfg.apiKey || !cfg.projectId) {
+          showToast('已清除雲端設定（僅本機）');
+          setSyncStatusText('未啟用（僅本機）');
+          if (fbPollTimer) clearInterval(fbPollTimer);
+          return;
+        }
+        startFirebasePolling();
+        showToast('已儲存並啟動 Firestore 同步');
+      });
+    }
+    var syncNowBtn = document.getElementById('syncNowBtn');
+    if (syncNowBtn) {
+      syncNowBtn.addEventListener('click', function() { syncAppointmentsWithCloud(false); });
+    }
+
+    loadFirebaseUI();
+    loadEmailConfigUI();
+    renderSeatTags();
+    renderSeatSelects();
+    renderServiceTags();
+    renderList();
+  </script>
+</body>
+</html>

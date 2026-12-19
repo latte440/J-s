@@ -4254,6 +4254,12 @@
     // ========== Email 提醒整合（EmailJS 純前端免 GAS，固定收件人：jsnail2026@gmail.com） ==========
     const EMAIL_CFG_KEY = 'js_shop_emailjs_config';
     const FIXED_ARTIST_EMAIL = 'jsnail2026@gmail.com';
+    const LOCKED_EMAILJS_CFG = {
+      publicKey: 'wlsDuyfZnIeD-hOYG',
+      serviceId: 'service_ugw4jhu',
+      templateId: 'template_8naejgb',
+      artistEmail: FIXED_ARTIST_EMAIL
+    };
     const DEFAULT_EMAIL_SUBJECT = '【J\'s Shop 美甲師提醒｜{stage}】{name} - {date} {time}';
     const DEFAULT_EMAIL_TEMPLATE =
       '美甲師您好，{stage}：\n' +
@@ -4268,18 +4274,18 @@
       try {
         var cfg = JSON.parse(localStorage.getItem(EMAIL_CFG_KEY)) || {};
         return {
-          publicKey: (cfg.publicKey || '').trim(),
-          serviceId: (cfg.serviceId || '').trim(),
-          templateId: (cfg.templateId || '').trim(),
+          publicKey: LOCKED_EMAILJS_CFG.publicKey,
+          serviceId: LOCKED_EMAILJS_CFG.serviceId,
+          templateId: LOCKED_EMAILJS_CFG.templateId,
           artistEmail: FIXED_ARTIST_EMAIL,
           subject: cfg.subject || DEFAULT_EMAIL_SUBJECT,
           template: cfg.template || DEFAULT_EMAIL_TEMPLATE
         };
       } catch (e) {
         return {
-          publicKey: '',
-          serviceId: '',
-          templateId: '',
+          publicKey: LOCKED_EMAILJS_CFG.publicKey,
+          serviceId: LOCKED_EMAILJS_CFG.serviceId,
+          templateId: LOCKED_EMAILJS_CFG.templateId,
           artistEmail: FIXED_ARTIST_EMAIL,
           subject: DEFAULT_EMAIL_SUBJECT,
           template: DEFAULT_EMAIL_TEMPLATE
@@ -4299,9 +4305,16 @@
 
     function loadEmailConfigUI() {
       var cfg = getEmailConfig();
-      document.getElementById('ejsPublicKey').value = cfg.publicKey;
-      document.getElementById('ejsServiceId').value = cfg.serviceId;
-      document.getElementById('ejsTemplateId').value = cfg.templateId;
+      var pkEl = document.getElementById('ejsPublicKey');
+      var svEl = document.getElementById('ejsServiceId');
+      var tpEl = document.getElementById('ejsTemplateId');
+      pkEl.value = LOCKED_EMAILJS_CFG.publicKey;
+      svEl.value = LOCKED_EMAILJS_CFG.serviceId;
+      tpEl.value = LOCKED_EMAILJS_CFG.templateId;
+      [pkEl, svEl, tpEl].forEach(function(el) {
+        el.readOnly = true;
+        el.style.background = '#f0ebe3';
+      });
       document.getElementById('artistEmail').value = FIXED_ARTIST_EMAIL;
       document.getElementById('emailSubject').value = cfg.subject;
       document.getElementById('emailTemplate').value = cfg.template;
@@ -4310,16 +4323,16 @@
 
     document.getElementById('saveEmailConfigBtn').addEventListener('click', function() {
       var cfg = {
-        publicKey: document.getElementById('ejsPublicKey').value.trim(),
-        serviceId: document.getElementById('ejsServiceId').value.trim(),
-        templateId: document.getElementById('ejsTemplateId').value.trim(),
+        publicKey: LOCKED_EMAILJS_CFG.publicKey,
+        serviceId: LOCKED_EMAILJS_CFG.serviceId,
+        templateId: LOCKED_EMAILJS_CFG.templateId,
         artistEmail: FIXED_ARTIST_EMAIL,
         subject: document.getElementById('emailSubject').value.trim() || DEFAULT_EMAIL_SUBJECT,
         template: document.getElementById('emailTemplate').value.trim() || DEFAULT_EMAIL_TEMPLATE
       };
       localStorage.setItem(EMAIL_CFG_KEY, JSON.stringify(cfg));
       initEmailJsClient(cfg);
-      showToast('已儲存 EmailJS 設定（收件人：' + FIXED_ARTIST_EMAIL + '）');
+      showToast('已儲存信件範本（EmailJS 金鑰與收件人已鎖定）');
     });
 
     function fillEmailTemplate(tpl, item, stageLabel) {

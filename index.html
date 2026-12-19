@@ -2188,7 +2188,7 @@
 
     <!-- 雲端同步設定（電腦 <-> 手機跨裝置同步） -->
     <div class="card" id="cloudSyncCard">
-      <div class="card-title">☁️ 跨裝置雲端同步（Firebase Firestore）</div>
+      <div class="card-title">☁️ 預約單據與紀錄跨裝置同步（Firebase Firestore）</div>
       <div class="line-grid">
         <div class="form-group">
           <label for="fbApiKey">Firebase API Key</label>
@@ -2212,7 +2212,7 @@
         <button type="button" class="btn-secondary" id="syncNowBtn">立即雙向同步</button>
       </div>
       <div class="backup-note" style="margin-top:10px;">
-        電腦與手機填入同一個 <strong>Project ID</strong> 與 <strong>API Key</strong> 後，新增/編輯/報到/取消預約會自動同步到 Firestore。
+        電腦與手機填入同一個 <strong>Project ID</strong> 與 <strong>API Key</strong> 後，預約單據狀態（確認單聯別、紙張寬度、指甲勾選、付款狀態、已到/取消核銷與座位標示）及預約紀錄會同步到 Firestore（<code>js_shop_appointments</code> 與 <code>js_shop_receipts</code>）。
       </div>
     </div>
 
@@ -3555,7 +3555,9 @@
 
       var printArea = document.getElementById('printArea');
       printArea.innerHTML = html;
-      applyPrintPaperWidth(getSelectedPaperWidth(paperWidth));
+      var activePaperW = getSelectedPaperWidth(typeof paperWidth !== 'undefined' ? paperWidth : null);
+      applyPrintPaperWidth(activePaperW);
+      recordAndSyncReceiptEvent(item, 'arrived', { paperWidth: (typeof paperWidth !== 'undefined' ? paperWidth : null) });
       function cleanup() {
         printArea.innerHTML = '';
         clearPrintPaperWidth();
@@ -3663,7 +3665,9 @@
 
       var printArea = document.getElementById('printArea');
       printArea.innerHTML = html;
-      applyPrintPaperWidth(getSelectedPaperWidth(paperWidth));
+      var activePaperW = getSelectedPaperWidth(typeof paperWidth !== 'undefined' ? paperWidth : null);
+      applyPrintPaperWidth(activePaperW);
+      recordAndSyncReceiptEvent(item, 'cancelled', { paperWidth: (typeof paperWidth !== 'undefined' ? paperWidth : null) });
       function cleanup() {
         printArea.innerHTML = '';
         clearPrintPaperWidth();
@@ -3847,7 +3851,9 @@
 
       var printArea = document.getElementById('printArea');
       printArea.innerHTML = html;
-      applyPrintPaperWidth(getSelectedPaperWidth());
+      var activePaperW = getSelectedPaperWidth();
+      applyPrintPaperWidth(activePaperW);
+      items.forEach(function(it) { recordAndSyncReceiptEvent(it, 'confirm', { paperWidth: activePaperW, copyMode: mode }); });
 
       function cleanup() {
         printArea.innerHTML = '';
@@ -4733,7 +4739,9 @@
 
       var printArea = document.getElementById('printArea');
       printArea.innerHTML = html;
-      applyPrintPaperWidth(getSelectedPaperWidth(paperWidth));
+      var activePaperW = getSelectedPaperWidth(typeof paperWidth !== 'undefined' ? paperWidth : null);
+      applyPrintPaperWidth(activePaperW);
+      recordAndSyncReceiptEvent(null, 'seat_sign', { code: cleanCode, paperWidth: paperWidth });
       function cleanup() {
         printArea.innerHTML = '';
         clearPrintPaperWidth();
@@ -4849,7 +4857,94 @@
     })();
 
 
-    // ========== Firebase Firestore REST 跨裝置同步 ==========
+    
+    // ========== 預約單據（確認單/報到單/取消單/座位標示）跨裝置同步 ==========
+    const RECEIPT_SYNC_KEY = 'js_shop_receipt_sync_logs';
+
+    function getReceiptSyncLogs() {
+      try {
+        var arr = JSON.parse(localStorage.getItem(RECEIPT_SYNC_KEY) || '[]');
+        return Array.isArray(arr) ? arr : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveReceiptSyncLogs(list) {
+      localStorage.setItem(RECEIPT_SYNC_KEY, JSON.stringify(list.slice(-100)));
+    }
+
+    function pushReceiptSnapshotToCloud(record) {
+      var cfg = getFirebaseConfig();
+      if (!cfg.apiKey || !cfg.projectId || !record || !record.id) return Promise.resolve();
+      var body = {
+        fields: {
+          docType: { stringValue: 'receipt_event' },
+          receiptId: { stringValue: record.id },
+          appointmentId: { stringValue: record.appointmentId || '' },
+          barcodeCode: { stringValue: record.barcodeCode || '' },
+          eventType: { stringValue: record.eventType || 'confirm' },
+          paperWidth: { stringValue: record.paperWidth || '58mm' },
+          copyMode: { stringValue: record.copyMode || 'both' },
+          payloadJson: { stringValue: JSON.stringify(record) },
+          updatedAt: { stringValue: record.printedAt || new Date().toISOString() }
+        }
+      };
+      var url = 'https://firestore.googleapis.com/v1/projects/' + encodeURIComponent(cfg.projectId) +
+        '/databases/(default)/documents/js_shop_receipts/' + encodeURIComponent(record.id) +
+        '?key=' + encodeURIComponent(cfg.apiKey);
+      return fetch(url, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      }).then(function(r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+      }).catch(function() {});
+    }
+
+    function recordAndSyncReceiptEvent(item, eventType, extra) {
+      var code = item ? getShortCode(item) : ((extra && extra.code) || '');
+      var paperW = getSelectedPaperWidth(extra && extra.paperWidth);
+      var modeEl = document.getElementById('globalCopyMode');
+      var copyMode = (extra && extra.copyMode) || (modeEl ? modeEl.value : 'both');
+      var nowIso = new Date().toISOString();
+      var rec = {
+        id: 'rcpt_' + (item ? item.id : 'seat') + '_' + eventType + '_' + Date.now().toString(36),
+        appointmentId: item ? item.id : '',
+        barcodeCode: code,
+        name: item ? item.name : ((extra && extra.code) || ''),
+        date: item ? item.date : '',
+        time: item ? item.time : '',
+        seatCode: item ? getSeatCode(item) : ((extra && extra.code) || ''),
+        paymentStatus: item ? getEffectivePaymentStatus(item) : '',
+        nailStatus: item ? (item.nailStatus || {}) : {},
+        cancelled: !!(item && item.cancelled),
+        arrived: !!(item && item.arrived),
+        eventType: eventType,
+        paperWidth: paperW,
+        copyMode: copyMode,
+        printedAt: nowIso
+      };
+      var logs = getReceiptSyncLogs();
+      logs.push(rec);
+      saveReceiptSyncLogs(logs);
+
+      if (item) {
+        var list = getAppointments();
+        var target = list.find(function(a) { return a.id === item.id; });
+        if (target) {
+          target.lastReceiptEvent = eventType;
+          target.lastReceiptAt = nowIso;
+          target.lastReceiptPaper = paperW;
+          target.lastReceiptCopyMode = copyMode;
+          target.updatedAt = nowIso;
+          saveAppointments(list);
+        }
+      }
+      pushReceiptSnapshotToCloud(rec);
+    }
+
+// ========== Firebase Firestore REST 跨裝置同步 ==========
     const FB_CFG_KEY = 'js_shop_firebase_sync_cfg';
     var fbPollTimer = null;
     var fbSyncing = false;

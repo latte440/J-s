@@ -2192,11 +2192,11 @@
       <div class="line-grid">
         <div class="form-group">
           <label for="fbApiKey">Firebase API Key</label>
-          <input type="text" id="fbApiKey" placeholder="AIzaSy..." autocomplete="off" />
+          <input type="text" id="fbApiKey" value="AIzaSyAnG2QmDuzjffOBLhAATWlTIqxY92LJaXE" placeholder="AIzaSy..." autocomplete="off" />
         </div>
         <div class="form-group">
           <label for="fbProjectId">Firebase Project ID</label>
-          <input type="text" id="fbProjectId" placeholder="your-project-id" autocomplete="off" />
+          <input type="text" id="fbProjectId" value="js-shop-nail" placeholder="your-project-id" autocomplete="off" />
         </div>
         <div class="form-group">
           <label for="fbCollection">Collection 名稱</label>
@@ -4854,16 +4854,24 @@
     var fbPollTimer = null;
     var fbSyncing = false;
 
+    const DEFAULT_FB_CFG = {
+      apiKey: 'AIzaSyAnG2QmDuzjffOBLhAATWlTIqxY92LJaXE',
+      projectId: 'js-shop-nail',
+      collection: 'js_shop_appointments'
+    };
+
     function getFirebaseConfig() {
       try {
-        var c = JSON.parse(localStorage.getItem(FB_CFG_KEY)) || {};
+        var raw = localStorage.getItem(FB_CFG_KEY);
+        if (!raw) return { apiKey: DEFAULT_FB_CFG.apiKey, projectId: DEFAULT_FB_CFG.projectId, collection: DEFAULT_FB_CFG.collection };
+        var c = JSON.parse(raw) || {};
         return {
-          apiKey: (c.apiKey || '').trim(),
-          projectId: (c.projectId || '').trim(),
-          collection: (c.collection || 'js_shop_appointments').trim() || 'js_shop_appointments'
+          apiKey: (c.apiKey !== undefined ? c.apiKey : DEFAULT_FB_CFG.apiKey).trim(),
+          projectId: (c.projectId !== undefined ? c.projectId : DEFAULT_FB_CFG.projectId).trim(),
+          collection: (c.collection || DEFAULT_FB_CFG.collection).trim() || DEFAULT_FB_CFG.collection
         };
       } catch (e) {
-        return { apiKey: '', projectId: '', collection: 'js_shop_appointments' };
+        return { apiKey: DEFAULT_FB_CFG.apiKey, projectId: DEFAULT_FB_CFG.projectId, collection: DEFAULT_FB_CFG.collection };
       }
     }
 

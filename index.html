@@ -3092,23 +3092,17 @@
     document.getElementById('batchDeleteBtn').addEventListener('click', function() {
       if (selectedIds.length === 0) return;
       if (!confirm('確定要刪除已選取的 ' + selectedIds.length + ' 筆預約嗎？')) return;
-      var list = getAppointments().filter(function(item) {
-        return selectedIds.indexOf(item.id) === -1;
-      });
-      saveAppointments(list);
-      selectedIds = [];
+      var targets = selectedIds.slice();
+      markAppointmentsDeletedAndSync(targets);
       renderList();
-      showToast('已刪除選取的預約');
+      showToast('已刪除選取的預約（含雲端墓碑同步）');
     });
 
     function deleteAppointment(id) {
       if (!confirm('確定要刪除這筆預約嗎？')) return;
-      var list = getAppointments().filter(function(item) { return item.id !== id; });
-      saveAppointments(list);
-      selectedIds = selectedIds.filter(function(x) { return x !== id; });
-      if (highlightedId === id) highlightedId = null;
+      markAppointmentsDeletedAndSync([id]);
       renderList();
-      showToast('已刪除預約');
+      showToast('已刪除預約（含雲端墓碑同步）');
     }
 
     // ========== 條碼掃描查詢 ==========
@@ -4849,7 +4843,8 @@
         if (!Array.isArray(curAppts)) curAppts = [];
         var map = {};
         curAppts.forEach(function(a) { if (a && a.id) map[a.id] = a; });
-        SEED_APPOINTMENTS.forEach(function(a) { if (a && a.id && !map[a.id]) map[a.id] = a; });
+        var tombstonesInit = getDeletedTombstones();
+        SEED_APPOINTMENTS.forEach(function(a) { if (a && a.id && !map[a.id] && !tombstonesInit[a.id]) map[a.id] = a; });
         saveAppointments(Object.keys(map).map(function(k) { return map[k]; }));
         saveServices(DEFAULT_SERVICES.slice());
         localStorage.setItem(SYNC_KEY, '1');
@@ -4942,6 +4937,73 @@
         }
       }
       pushReceiptSnapshotToCloud(rec);
+    }
+
+
+    // ========== 刪除墓碑（deleted 標記）跨裝置同步 ==========
+    const DELETED_TOMBSTONE_KEY = 'js_shop_deleted_tombstones';
+
+    function getDeletedTombstones() {
+      try {
+        var raw = JSON.parse(localStorage.getItem(DELETED_TOMBSTONE_KEY) || '{}');
+        return (raw && typeof raw === 'object' && !Array.isArray(raw)) ? raw : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveDeletedTombstones(map) {
+      localStorage.setItem(DELETED_TOMBSTONE_KEY, JSON.stringify(map || {}));
+    }
+
+    function recordDeletedTombstones(ids) {
+      if (!Array.isArray(ids) || !ids.length) return {};
+      var nowIso = new Date().toISOString();
+      var map = getDeletedTombstones();
+      ids.forEach(function(id) {
+        if (!id) return;
+        map[id] = { id: id, deleted: true, deletedAt: nowIso };
+      });
+      saveDeletedTombstones(map);
+      return map;
+    }
+
+    function pushTombstoneToCloud(id, deletedAt) {
+      var cfg = getFirebaseConfig();
+      if (!cfg.apiKey || !cfg.projectId || !id) return Promise.resolve();
+      var ts = deletedAt || new Date().toISOString();
+      var body = {
+        fields: {
+          id: { stringValue: id },
+          deleted: { booleanValue: true },
+          deletedAt: { stringValue: ts },
+          updatedAt: { stringValue: ts },
+          payloadJson: { stringValue: JSON.stringify({ id: id, deleted: true, deletedAt: ts, updatedAt: ts }) }
+        }
+      };
+      return fetch(fbDocUrl(cfg, id), {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      }).then(function(r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+      }).catch(function() {});
+    }
+
+    function markAppointmentsDeletedAndSync(ids) {
+      if (!Array.isArray(ids) || !ids.length) return;
+      var ts = new Date().toISOString();
+      var tombstones = recordDeletedTombstones(ids);
+      var current = getAppointments().filter(function(item) {
+        return item && ids.indexOf(item.id) === -1;
+      });
+      localStorage.setItem(APPT_KEY, JSON.stringify(current));
+      selectedIds = selectedIds.filter(function(id) { return ids.indexOf(id) === -1; });
+      if (highlightedId && ids.indexOf(highlightedId) !== -1) highlightedId = null;
+      ids.forEach(function(id) {
+        var entry = tombstones[id] || { deletedAt: ts };
+        pushTombstoneToCloud(id, entry.deletedAt);
+      });
     }
 
 // ========== Firebase Firestore REST 跨裝置同步 ==========
@@ -5041,22 +5103,57 @@
         .then(function(data) {
           var docs = (data && Array.isArray(data.documents)) ? data.documents : [];
           var cloudMap = {};
+          var cloudDeletedMap = {};
           docs.forEach(function(d) {
             var f = d.fields || {};
+            var parsed = null;
             if (f.payloadJson && f.payloadJson.stringValue) {
-              try {
-                var parsed = JSON.parse(f.payloadJson.stringValue);
-                if (parsed && parsed.id) cloudMap[parsed.id] = parsed;
-              } catch (e) {}
+              try { parsed = JSON.parse(f.payloadJson.stringValue); } catch (e) {}
+            }
+            var docId = (parsed && parsed.id) || (f.id && f.id.stringValue) || (d.name ? d.name.split('/').pop() : '');
+            if (!docId) return;
+            var isDeleted = !!(parsed && parsed.deleted) || !!(f.deleted && f.deleted.booleanValue);
+            var delAt = (parsed && (parsed.deletedAt || parsed.updatedAt)) ||
+              (f.deletedAt && f.deletedAt.stringValue) ||
+              (f.updatedAt && f.updatedAt.stringValue) ||
+              new Date().toISOString();
+            if (isDeleted) {
+              cloudDeletedMap[docId] = { id: docId, deleted: true, deletedAt: delAt };
+            } else if (parsed) {
+              cloudMap[docId] = parsed;
             }
           });
+
+          var localDeletedMap = getDeletedTombstones();
+          var allIds = {};
+          Object.keys(localDeletedMap).forEach(function(id) { allIds[id] = true; });
+          Object.keys(cloudDeletedMap).forEach(function(id) { allIds[id] = true; });
+          var effectiveDeletedMap = {};
+          Object.keys(allIds).forEach(function(id) {
+            var lDel = localDeletedMap[id];
+            var cDel = cloudDeletedMap[id];
+            var lT = Date.parse((lDel && lDel.deletedAt) || 0) || 0;
+            var cT = Date.parse((cDel && cDel.deletedAt) || 0) || 0;
+            var latestDel = (cT >= lT) ? (cDel || lDel) : (lDel || cDel);
+            var remActive = cloudMap[id];
+            var remT = Date.parse((remActive && (remActive.updatedAt || remActive.createdAt)) || 0) || 0;
+            var delT = Date.parse((latestDel && latestDel.deletedAt) || 0) || 0;
+            if (!remActive || delT >= remT) {
+              effectiveDeletedMap[id] = latestDel;
+            }
+          });
+          saveDeletedTombstones(effectiveDeletedMap);
+
           var localList = getAppointments();
           var localMap = {};
-          localList.forEach(function(a) { if (a && a.id) localMap[a.id] = a; });
+          localList.forEach(function(a) {
+            if (a && a.id && !effectiveDeletedMap[a.id]) localMap[a.id] = a;
+          });
 
           var mergedMap = {};
           Object.keys(localMap).forEach(function(id) { mergedMap[id] = localMap[id]; });
           Object.keys(cloudMap).forEach(function(id) {
+            if (effectiveDeletedMap[id]) return;
             var loc = localMap[id];
             var rem = cloudMap[id];
             var locT = Date.parse((loc && (loc.updatedAt || loc.createdAt)) || 0) || 0;
@@ -5065,16 +5162,23 @@
           });
 
           var mergedList = Object.keys(mergedMap).map(function(id) { return mergedMap[id]; });
-          saveAppointments(mergedList);
+          localStorage.setItem(APPT_KEY, JSON.stringify(mergedList));
+          selectedIds = selectedIds.filter(function(id) { return !effectiveDeletedMap[id]; });
+          if (highlightedId && effectiveDeletedMap[highlightedId]) highlightedId = null;
           renderList();
 
-          // 將本機較新或雲端缺少的資料補推上去
+          // 將本機較新或雲端缺少的資料補推上去；已刪除墓碑同步回雲端
           var pushes = [];
           mergedList.forEach(function(item) {
             var rem = cloudMap[item.id];
             var locT = Date.parse(item.updatedAt || item.createdAt || 0) || 0;
             var remT = Date.parse((rem && (rem.updatedAt || rem.createdAt)) || 0) || 0;
             if (!rem || locT > remT) pushes.push(pushAppointmentToCloud(item).catch(function() {}));
+          });
+          Object.keys(effectiveDeletedMap).forEach(function(id) {
+            if (!cloudDeletedMap[id]) {
+              pushes.push(pushTombstoneToCloud(id, effectiveDeletedMap[id].deletedAt).catch(function() {}));
+            }
           });
           return Promise.all(pushes);
         })

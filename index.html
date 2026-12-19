@@ -2960,8 +2960,15 @@
       } else if (currentStatusFilter === 'seat_Si01') {
         list = list.filter(function(a) { return getSeatCode(a) === 'SI01'; });
       }
+      function toSortKey(item) {
+        var rawDate = (item && item.date && typeof item.date.toDate === 'function') ? item.date.toDate() : (item && item.date);
+        var rawTime = (item && item.time && typeof item.time.toDate === 'function') ? item.time.toDate() : (item && item.time);
+        var dStr = rawDate instanceof Date ? rawDate.toISOString().slice(0, 10) : (rawDate == null ? '' : String(rawDate));
+        var tStr = rawTime instanceof Date ? rawTime.toISOString().slice(11, 19) : (rawTime == null ? '' : String(rawTime));
+        return (dStr + ' ' + tStr).trim();
+      }
       list.sort(function(a, b) {
-        return (b.date + b.time).localeCompare(a.date + a.time);
+        return toSortKey(b).localeCompare(toSortKey(a));
       });
 
       container.innerHTML = list.map(function(item) {
